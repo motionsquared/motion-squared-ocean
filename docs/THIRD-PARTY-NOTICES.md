@@ -1,7 +1,7 @@
 # Hot4D 2026 Legacy by M2 attribution
 
 This is a modified HOT4D Cinema 4D plugin distributed under GNU GPL version 2.
-The complete licence is in LICENSE.txt. Changes are documented in CHANGELOG.md.
+See the [licence](../LICENSE.txt) and [changelog](CHANGELOG.md).
 
 - Houdini Ocean Toolkit: Drew Whitehouse and upstream contributors.
 - Original Cinema 4D port: Manuel Magalhaes / Valkaari, copyright 2010–2013.
@@ -14,8 +14,7 @@ The complete licence is in LICENSE.txt. Changes are documented in CHANGELOG.md.
   mask handling, undo, and Windows build configuration.
 
 The Maxon Cinema 4D SDK is a separate build dependency and is not included in the
-plugin source distribution. Upstream README.txt is retained for historical
-dependency notices. No ownership of upstream work or endorsement is claimed.
+plugin source distribution. The [upstream README](legacy/README.txt) records the historical dependency notices. No ownership of upstream work or endorsement is claimed.
 
 ## Branding artwork
 

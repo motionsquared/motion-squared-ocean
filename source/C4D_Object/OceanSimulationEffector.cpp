@@ -175,7 +175,7 @@ maxon::Result<maxon::GenericData> OceanSimulationEffector::InitPoints(const Base
 }
 #endif
 
-maxon::Result<void> OceanSimulationEffector::InitializePoints(const BaseObject* op, const BaseDocument* doc) const
+maxon::Result<void> OceanSimulationEffector::InitializePoints(const BaseObject* op, InitPointsDocument* doc) const
 {
 	iferr_scope;
 

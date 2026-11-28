@@ -44,7 +44,14 @@ private:
 	mutable OceanSimulation::OceanRef oceanSimulationRef_; ///< the reference to the ocean simualtion
 	mutable maxon::Float currentTime_ = 0.0; ///< store the current time of the animation used in check dirty
 
-	maxon::Result<void> InitializePoints(const BaseObject* op, const BaseDocument* doc) const;
+	// R21's BaseDocument::GetTime requires a mutable document pointer.
+#if MAXON_API_ABI_VERSION == 21014
+	using InitPointsDocument = BaseDocument;
+#else
+	using InitPointsDocument = const BaseDocument;
+#endif
+
+	maxon::Result<void> InitializePoints(const BaseObject* op, InitPointsDocument* doc) const;
 
 	//----------------------------------------------------------------------------------------
 	/// Evaluate the result of the simulation and return the vectors for displacemenet, normals and jacobian

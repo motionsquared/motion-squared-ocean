@@ -1,5 +1,10 @@
 # Hot4D 2026 Legacy by M2 changelog
 
+## v2026-legacy.2
+
+- Added Windows x64 Project Tool targets for R21/S22 and R23/S24.
+- Adapted the effector's time lookup for the R21 SDK.
+
 ## v2026-legacy.1
 
 - Added five Windows x64 builds covering R25 and S26, 2023–2025, and 2026–2027.

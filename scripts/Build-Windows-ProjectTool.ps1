@@ -1,11 +1,11 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('R25', '2023', '2024', '2025')]
+    [ValidateSet('R21', 'R23', 'R25', '2023', '2024', '2025')]
     [string]$Target = 'R25',
     [string]$SdkRoot,
     [string]$MSBuild = 'MSBuild.exe',
-    [ValidateSet('v142', 'v143')]
-    [string]$Toolset = 'v142',
+    [ValidateSet('v141', 'v142', 'v143')]
+    [string]$Toolset,
     [string]$WindowsSdkVersion,
     [ValidateRange(1, 16)]
     [int]$Jobs = 1
@@ -13,10 +13,20 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+if (!$Toolset) {
+    $Toolset = if ($Target -eq 'R21') { 'v141' } else { 'v142' }
+}
 if (!$SdkRoot) { $SdkRoot = Join-Path $projectRoot "build/$Target/sdk" }
 $SdkRoot = (Resolve-Path -LiteralPath $SdkRoot).Path
 $projectTool = Join-Path $sdkRoot 'tools/projecttool/kernel_app_64bit.exe'
-$abiByTarget = @{ R25 = 25004; '2023' = 2022901; '2024' = 2023904; '2025' = 2025000 }
+$abiByTarget = @{
+    R21 = 21014
+    R23 = 23004
+    R25 = 25004
+    '2023' = 2022901
+    '2024' = 2023904
+    '2025' = 2025000
+}
 $abi = $abiByTarget[$Target]
 $abiHeader = Join-Path $sdkRoot 'frameworks/core.framework/source/maxon/apibase.h'
 if ($Target -eq '2025') {
@@ -26,6 +36,18 @@ if (!(Test-Path -LiteralPath $projectTool -PathType Leaf) -or
     !(Test-Path -LiteralPath $abiHeader -PathType Leaf) -or
     !(Select-String -LiteralPath $abiHeader -Pattern "^#define MAXON_API_ABI_VERSION $abi\s*$" -Quiet)) {
     throw "Extract the official Maxon $Target extended C++ SDK into $SdkRoot first."
+}
+
+if ($Toolset -eq 'v143' -and $Target -in @('R21', 'R23')) {
+    # Modern MSVC instantiates incomplete reference types when probing Create().
+    # Match the SDK's zero-argument pointer factory without instantiating its return type.
+    $factoryHeader = Join-Path $SdkRoot 'frameworks/core.framework/source/maxon/objectbase.h'
+    $headerText = [IO.File]::ReadAllText($factoryHeader)
+    $factoryProbe = 'template <typename I> struct VirtualCreate<I, decltype(I::Create())>'
+    $typedFactoryProbe = 'template <typename I> struct VirtualCreate<I, std::enable_if_t<std::is_same<decltype(&I::Create), I* (*)()>::value, I*>>'
+    if ($headerText.Contains($factoryProbe)) {
+        [IO.File]::WriteAllText($factoryHeader, $headerText.Replace($factoryProbe, $typedFactoryProbe))
+    }
 }
 
 $pluginsRoot = Join-Path $sdkRoot 'plugins'

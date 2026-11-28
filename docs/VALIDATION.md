@@ -1,5 +1,13 @@
 # Validation
 
+## v2026-legacy.2
+
+The Windows x64 builds use Maxon's R21.022 SDK (ABI 21014) and R23.107 SDK (ABI 23004). The build environment uses Visual Studio 2022 (v143) and Windows SDK 10.0.20348.0. The Project Tool script adjusts a template probe in the extracted SDK copy for the v143 compiler.
+
+The R21.022 SDK shares ABI 21014 with S22.014. The R23.107 SDK shares ABI 23004 with S24.037. The R23.000 SDK uses a different ABI. Use R23.110 Service Pack 1 for the R23/S24 package on R23. [Maxon ABI documentation](https://developers.maxon.net/docs/cpp/2027_0_0/page_requirements.html)
+
+The two packages contain distinct x64 binaries with Cinema 4D's native entry point, matching resources, and corresponding GPL source. The saved-parameter schema check passed. Testing inside R21, S22, R23 and S24 is pending.
+
 ## v2026-legacy.1
 
 The Windows x64 Release binaries were built and linked with the R25.009, 2023.0.1, 2024.0.2, 2025.0.0 and 2026.0.0 SDKs. The Project Tool builds used Visual Studio 2022 with toolset v143. The 2026 SDK build used ClangCL. A source test checks that the historical saved parameter IDs are preserved.

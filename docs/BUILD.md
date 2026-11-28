@@ -1,0 +1,44 @@
+# Build Hot4D from source
+
+| Cinema 4D versions | SDK |
+| --- | --- |
+| R21.022+ and S22.014+ | [R21.022](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_21_022.zip) |
+| R23.110 Service Pack 1 and S24.037+ | [R23.107](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_23_107.zip) |
+| R25.009 and later R25 releases, plus S26 | [R25.009](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_25_009.zip) |
+| 2023.0.1 and later 2023 releases | [2023.0.1](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_2023_0_1.zip) |
+| 2024.0.2 and later 2024 releases | [2024.0.2](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_2024_0_2.zip) |
+| 2025 | [2025.0.0](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_2025_0_0.zip) |
+| 2026 and 2027 | [2026.0.0](https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_2026_0_0.zip) |
+
+The build targets follow Maxon's plugin ABI rules for minimum versions and paired releases. [Maxon SDK compatibility](https://developers.maxon.net/docs/cpp/2027_0_0/page_requirements.html)
+
+For R23, use the R23 service pack (R23.110) with the ABI 23004 build. The earlier R23 SDK uses a different ABI.
+
+## Build with the Maxon Project Tool
+
+For R21, R23, R25, 2023, 2024 and 2025, extract the selected extended SDK into `build/<target>/sdk`. Run PowerShell from the repository and pass the matching `-Target` from a Visual Studio developer shell. The script generates and builds the solution in the extracted SDK copy.
+
+```powershell
+pwsh -File scripts/Build-Windows-ProjectTool.ps1 -Target R25
+```
+
+The project's Release binary is written to `build/<target>/sdk/plugins/motion-squared-ocean`. R21 defaults to the Visual Studio 2017 toolset (`v141`). Other Project Tool targets default to the Visual Studio 2019 toolset (`v142`). Specify `-Toolset v143` to build with Visual Studio 2022. For R21 and R23, this option applies a compiler compatibility fix in the extracted SDK copy. Use `-MSBuild` or `-WindowsSdkVersion` to select a specific local installation.
+
+## Build for 2026 and 2027
+
+You need the Cinema 4D 2026 SDK, Visual Studio 2022 Build Tools with ClangCL and CMake, Windows SDK 10.0.20348.0, and Python 3. The proprietary Maxon SDK is a separate dependency and is not included.
+
+```powershell
+python scripts/run_build.py -SdkRoot 'C:/path/to/c4d-sdk-2026'
+```
+
+CMake and Python must be on PATH, or pass `-CMake` and `-Python` with their executable paths. Use `-CinemaExecutable` for a non-default Cinema 4D location. The build defaults to one compiler worker and writes the plugin to `build/ClangCL/bin/Release/plugins/motion-squared-ocean`.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py"
+python scripts/run_host_tests.py --modules build/ClangCL/bin/Release/plugins
+```
+
+The host test command needs licensed Cinema 4D c4dpy. GitHub Actions checks the saved parameter schema and Python syntax. Private scene fixtures and generated test results stay local.
