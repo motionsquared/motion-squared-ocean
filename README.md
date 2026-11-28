@@ -1,4 +1,4 @@
-# Motion Squared Ocean
+# Hot4D by Motion Squared
 
 An open-source ocean deformer and MoGraph effector for **Cinema 4D 2026**, based on HOT4D. This fork focuses on modern SDK support and preserving existing HOT4D scenes.
 
@@ -19,7 +19,7 @@ An open-source ocean deformer and MoGraph effector for **Cinema 4D 2026**, based
 | Kent HOT4D | 1057479 | 1057480 | Compatibility handlers tested |
 | Pre-S24 Valkaari | 1026624 | — | Not supported; older shader also differs |
 
-All 37 host regression checks pass, covering deformation, animation tracks, clone settings, saving/reopening, masks, foam-tag creation and MoGraph output. A user has also confirmed that a legacy project opens after installing this build and restarting Cinema 4D. Matching the original rendered appearance and production-scene round trips still need verification.
+The October 2026 build passed 49 host checks for legacy compatibility, simulation, MoGraph output and branding. A user also confirmed that a legacy project opens in Cinema 4D. The compact banner builds successfully, with visual verification still pending. See [validation](VALIDATION.md) for the test history.
 
 See [compatibility](COMPATIBILITY.md) and [validation](VALIDATION.md) for the precise scope. Aitidi-renumbered scene parameters are not covered. Load only one HOT4D implementation in a Cinema 4D process to avoid ID collisions.
 
@@ -33,7 +33,7 @@ python scripts/run_build.py -SdkRoot 'C:/path/to/c4d-sdk-2026'
 
 CMake and Python must be on PATH, or pass `-CMake` and `-Python` with their executable paths. Use `-CinemaExecutable` for a non-default Cinema 4D location. The build defaults to one compiler worker and writes the plugin to `build/ClangCL/bin/Release/plugins/motion-squared-ocean`.
 
-Copy that plugin folder into the **plugins** directory of your Cinema 4D 2026 user preferences folder and restart Cinema 4D. Search for **Motion Squared Ocean** or **Motion Squared Ocean Effector**. See [installation notes](INSTALL.md).
+Copy that plugin folder into the **plugins** directory of your Cinema 4D 2026 user preferences folder and restart Cinema 4D. Search for **Hot4D by Motion Squared** or **Hot4D Effector by Motion Squared**. See [installation notes](INSTALL.md).
 
 Keep original projects untouched and test with copies. Do not use the temporary new-object IDs in production projects that need a stable identity across future releases.
 

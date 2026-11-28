@@ -4,7 +4,7 @@
 enum
 {
 	OD_OCEAN_DESCRIPTION = 1000,
-	
+
 	OD_OCEAN_RESOLUTION = 10000,
 	OD_OCEAN_SIZE,
 	OD_WIND_SPEED,
@@ -46,7 +46,10 @@ enum
 	OD_RESO_11 = 11,
 	OD_RESO_12 = 12,
 	OD_RESO_13 = 13,
-	OD_RESO_14 = 14
+	OD_RESO_14 = 14,
+
+	// UI only. Never insert into the historical parameter sequence.
+	OD_BRAND_BANNER = 20000
 };
 
 #endif

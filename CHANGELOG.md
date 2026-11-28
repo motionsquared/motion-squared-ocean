@@ -1,4 +1,7 @@
-# Motion Squared Ocean development build
+# Hot4D by Motion Squared development build
+
+- Added Motion Squared icons and a fixed-size settings banner to the deformer and effector.
+- Renamed the deformer and effector commands to Hot4D by Motion Squared and Hot4D Effector by Motion Squared.
 
 - Adapted deformer and MoGraph callbacks and field sampling for Cinema 4D 2026,
   incorporating Aitidi's API integration while retaining Kent's resource schema.

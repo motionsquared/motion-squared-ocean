@@ -1,3 +1,4 @@
+#include "OceanBranding.h"
 // Cinema 4D ocean port: Manuel Magalhaes / Valkaari (2010-2013).
 // Copyright 2022 GameLogicDesign Limited. Kent Barber's HOT4D baseline.
 // C4D 2026 API adaptation incorporates work from Aitidi/HOT4D-C4D2026Plus.
@@ -135,6 +136,7 @@ Bool OceanSimulationDeformer::EnsureJacobianFoamTags(BaseObject* op) const
 
 Bool OceanSimulationDeformer::Message(GeListNode *node, Int32 type, void *t_data)
 {
+	if (OceanBranding::Message(type, t_data)) return true;
 	BaseObject* op = static_cast<BaseObject*>(node);
 	if (!falloff_)
 		EnsureFalloff(op);
@@ -244,6 +246,7 @@ Bool OceanSimulationDeformer::GetDDescription(const GeListNode *node, Descriptio
 			return false;
 	}
 
+	if (!OceanBranding::Describe(description)) return false;
 	flags |= DESCFLAGS_DESC::LOADED;
 
 	return true;
@@ -834,9 +837,9 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocu
 
 Bool RegisterOceanSimulationDeformer()
 {
-    if (!RegisterObjectPlugin(MS_OCEAN_DEFORMER_ID, "Motion Squared Ocean"_s,
+    if (!RegisterObjectPlugin(MS_OCEAN_DEFORMER_ID, "Hot4D by Motion Squared"_s,
         OBJECT_MODIFIER | OBJECT_CALL_ADDEXECUTION, OceanSimulationDeformer::Alloc,
-        "OOceanDeformer"_s, AutoBitmap("hot4D.tif"_s), 0)) return false;
+        "OOceanDeformer"_s, AutoBitmap("motion-squared-ocean.png"_s), 0)) return false;
 #ifdef MS_OCEAN_LEGACY_COMPAT
     for (Int32 id : {1051458, 1057479})
     {
@@ -848,8 +851,14 @@ Bool RegisterOceanSimulationDeformer()
         if (!RegisterObjectPlugin(id, "HOT4D Legacy (Motion Squared)"_s,
             OBJECT_MODIFIER | OBJECT_CALL_ADDEXECUTION | PLUGINFLAG_HIDE | PLUGINFLAG_HIDEPLUGINMENU,
             OceanSimulationDeformer::Alloc, id == 1051458 ? "OOceanDeformerValkaari"_s : "OOceanDeformerKent"_s,
-            AutoBitmap("hot4D.tif"_s), 0)) return false;
+            AutoBitmap("motion-squared-ocean.png"_s), 0)) return false;
     }
 #endif
     return true;
+}
+
+Bool OceanSimulationDeformer::GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const
+{
+    if (OceanBranding::Get(node, id, data, flags)) return true;
+    return ObjectData::GetDParameter(node, id, data, flags);
 }

@@ -34,6 +34,7 @@ private:
 	Bool						EnsureJacobianFoamTags(BaseObject* op) const;
 
 public:
+	virtual Bool GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const override;
 	virtual ~OceanSimulationDeformer()
 	{
 		C4D_Falloff::Free(falloff_);

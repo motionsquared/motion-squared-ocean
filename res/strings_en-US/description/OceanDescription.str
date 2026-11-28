@@ -1,5 +1,6 @@
 STRINGTABLE OceanDescription
 {
+	OD_BRAND_BANNER "";
 	OceanDescription "Ocean Simulation";
 
 	OD_OCEAN_RESOLUTION	"Ocean resolution";

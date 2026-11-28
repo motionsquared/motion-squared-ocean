@@ -1,3 +1,4 @@
+#include "OceanBranding.h"
 // Cinema 4D ocean port: Manuel Magalhaes / Valkaari (2010-2013).
 // Copyright 2022 GameLogicDesign Limited. Kent Barber's HOT4D baseline.
 // C4D 2026 API adaptation incorporates work from Aitidi/HOT4D-C4D2026Plus.
@@ -261,9 +262,9 @@ Vector OceanSimulationEffector::CalcPointColor(const BaseObject* op, const BaseO
 
 Bool RegisterOceanSimulationEffector()
 {
-    if (!RegisterEffectorPlugin(MS_OCEAN_EFFECTOR_ID, "Motion Squared Ocean Effector"_s,
+    if (!RegisterEffectorPlugin(MS_OCEAN_EFFECTOR_ID, "Hot4D Effector by Motion Squared"_s,
         OBJECT_CALL_ADDEXECUTION, OceanSimulationEffector::Alloc,
-        "OOceanEffector"_s, AutoBitmap("hot4D_eff.tif"_s), 0)) return false;
+        "OOceanEffector"_s, AutoBitmap("motion-squared-effector.png"_s), 0)) return false;
 #ifdef MS_OCEAN_LEGACY_COMPAT
     for (Int32 id : {1051489, 1057480})
     {
@@ -271,8 +272,26 @@ Bool RegisterOceanSimulationEffector()
         if (!RegisterEffectorPlugin(id, "HOT4D Legacy Effector (Motion Squared)"_s,
             OBJECT_CALL_ADDEXECUTION | PLUGINFLAG_HIDE | PLUGINFLAG_HIDEPLUGINMENU,
             OceanSimulationEffector::Alloc, id == 1051489 ? "OOceanEffectorValkaari"_s : "OOceanEffectorKent"_s,
-            AutoBitmap("hot4D_eff.tif"_s), 0)) return false;
+            AutoBitmap("motion-squared-effector.png"_s), 0)) return false;
     }
 #endif
     return true;
+}
+
+Bool OceanSimulationEffector::GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const
+{
+    if (OceanBranding::Get(node, id, data, flags)) return true;
+    return EffectorData::GetDParameter(node, id, data, flags);
+}
+
+Bool OceanSimulationEffector::Message(GeListNode* node, Int32 type, void* data)
+{
+    if (OceanBranding::Message(type, data)) return true;
+    return EffectorData::Message(node, type, data);
+}
+
+Bool OceanSimulationEffector::GetDDescription(const GeListNode* node, Description* description, DESCFLAGS_DESC& flags) const
+{
+    if (!EffectorData::GetDDescription(node, description, flags)) return false;
+    return OceanBranding::Describe(description);
 }

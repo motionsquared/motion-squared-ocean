@@ -1,4 +1,4 @@
-# Motion Squared Ocean attribution
+# Hot4D by Motion Squared attribution
 
 This is a modified HOT4D Cinema 4D plugin distributed under GNU GPL version 2.
 The complete licence is in LICENSE.txt. Changes are documented in CHANGELOG.md.
@@ -16,3 +16,7 @@ The complete licence is in LICENSE.txt. Changes are documented in CHANGELOG.md.
 The Maxon Cinema 4D SDK is a separate build dependency and is not included in the
 plugin source distribution. Upstream README.txt is retained for historical
 dependency notices. No ownership of upstream work or endorsement is claimed.
+
+## Branding artwork
+
+The settings banner is an AI-assisted adaptation of Visualdon's "Floating in Space" render. The wave icons were drawn for this fork.

@@ -47,6 +47,24 @@ def evaluate(doc,mesh):
 
 flush()
 try:
+    for branded_type in (1000001, 1000002, 1051458, 1051489, 1057479, 1057480):
+        branded = c4d.BaseObject(branded_type)
+        ocean_controls = [(bc, did) for bc, did, gid in branded.GetDescription(c4d.DESCFLAGS_DESC_NONE)
+                          if gid.GetDepth() and gid[0].id == 1000]
+        check('banner first in ocean settings '+str(branded_type),
+              bool(ocean_controls) and ocean_controls[0][1][0].id == 20000)
+        banner = next(bc for bc, did in ocean_controls if did[0].id == 20000)
+        report.setdefault('branding', []).append({'type': branded_type, 'gui': banner[c4d.DESC_CUSTOMGUI],
+            'animate': banner[c4d.DESC_ANIMATE], 'hidden': banner[c4d.DESC_HIDE]})
+        check('banner display-only '+str(branded_type),
+              banner[c4d.DESC_CUSTOMGUI] == c4d.CUSTOMGUI_BITMAPBUTTON
+              and banner[c4d.DESC_ANIMATE] == c4d.DESC_ANIMATE_OFF
+              and not banner[c4d.DESC_HIDE])
+        check('banner uses a fixed strip size '+str(branded_type),
+              not banner[c4d.DESC_SCALEH] and not banner[c4d.DESC_FITH]
+              and banner[c4d.BITMAPBUTTON_IGNORE_BITMAP_HEIGHT]
+              and banner[c4d.BITMAPBUTTON_FORCE_SIZE] == 144
+              and banner[c4d.BITMAPBUTTON_FORCE_SIZE_Y] == 48)
     outputs=[]
     documents=[]
     for type_id in (1000001,1051458,1057479):

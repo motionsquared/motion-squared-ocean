@@ -1,4 +1,10 @@
-# Validation — 25 September 2026
+# Validation
+
+## Branding and banner
+
+The 15 October 2026 Windows x64 build passed 49 host checks in Cinema 4D 2026.3.4, including banner placement and display-only behavior on the current and legacy objects. The 28 November compact-banner update built successfully on Windows x64. A licensed host run and visual verification of the new sizing are pending.
+
+## 25 September 2026 baseline
 
 Built with Clang 19.1.5 and the installed Cinema 4D 2026 SDK on Windows x64. Runtime host: Cinema 4D 2026.3.4 (2026304).
 

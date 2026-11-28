@@ -16,6 +16,9 @@ class OceanSimulationEffector : public EffectorData
 {
 	INSTANCEOF(OceanSimulationEffector, EffectorData);
 public:
+	virtual Bool Message(GeListNode* node, Int32 type, void* data) override;
+	virtual Bool GetDDescription(const GeListNode* node, Description* description, DESCFLAGS_DESC& flags) const override;
+	virtual Bool GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const override;
 	virtual Bool InitEffector(GeListNode* node, Bool isCloneInit) override;
 
 	virtual maxon::Result<maxon::GenericData> InitPoints(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, MoData* md, BaseThread* thread) const override;

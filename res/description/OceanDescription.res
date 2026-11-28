@@ -4,6 +4,7 @@ CONTAINER OceanDescription
 	{
 		NAME OceanDescription;
 		DEFAULT 1;
+		BITMAPBUTTON OD_BRAND_BANNER { }
 		LONG OD_OCEAN_RESOLUTION
 		{ 
 			CYCLE
