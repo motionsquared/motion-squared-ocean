@@ -12,13 +12,13 @@ Choose one ZIP for your Cinema 4D version.
 
 | Cinema 4D version | Windows x64 download |
 | --- | --- |
-| R21.022+ and S22.014+ | [Hot4D-C4D-R21-S22-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R21-S22-Windows-x64.zip) |
-| R23.110 Service Pack 1 and S24.037+ | [Hot4D-C4D-R23-S24-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R23-S24-Windows-x64.zip) |
-| R25.009+ and S26 | [Hot4D-C4D-R25-S26-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-R25-S26-Windows-x64.zip) |
-| 2023 (2023.0.1+) | [Hot4D-C4D-2023-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2023-Windows-x64.zip) |
-| 2024 (2024.0.2+) | [Hot4D-C4D-2024-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2024-Windows-x64.zip) |
-| 2025 | [Hot4D-C4D-2025-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2025-Windows-x64.zip) |
 | 2026 and 2027 | [Hot4D-C4D-2026-2027-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2026-2027-Windows-x64.zip) |
+| 2025 | [Hot4D-C4D-2025-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2025-Windows-x64.zip) |
+| 2024 (2024.0.2+) | [Hot4D-C4D-2024-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2024-Windows-x64.zip) |
+| 2023 (2023.0.1+) | [Hot4D-C4D-2023-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2023-Windows-x64.zip) |
+| R25.009+ and S26 | [Hot4D-C4D-R25-S26-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-R25-S26-Windows-x64.zip) |
+| R23.110 Service Pack 1 and S24.037+ | [Hot4D-C4D-R23-S24-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R23-S24-Windows-x64.zip) |
+| R21.022+ and S22.014+ | [Hot4D-C4D-R21-S22-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R21-S22-Windows-x64.zip) |
 
 [R25–2027 bundle (five ZIPs)](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-R25-to-2027-Windows-x64.zip) · [R21–S24 release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.2) · [R25–2027 release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.1)
 
