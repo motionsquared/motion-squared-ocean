@@ -7,18 +7,25 @@
 #pragma once
 
 #include "c4d.h"
-#include "c4d_baseeffectorplugin.h"
+#include "c4d_baseeffectordata.h"
 #include "OceanSimulation/OceanSimulation_decl.h"
 
+#if MAXON_API_ABI_VERSION >= 2025000
 using namespace cinema;
+#endif
 
 class OceanSimulationEffector : public EffectorData
 {
 	INSTANCEOF(OceanSimulationEffector, EffectorData);
 public:
-	virtual Bool Message(GeListNode* node, Int32 type, void* data) override;
-	virtual Bool GetDDescription(const GeListNode* node, Description* description, DESCFLAGS_DESC& flags) const override;
-	virtual Bool GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const override;
+#if MAXON_API_ABI_VERSION < 2023904
+	virtual Bool InitEffector(GeListNode* node) override;
+	virtual Bool AddToExecution(BaseObject* op, PriorityList* list) override;
+	virtual void InitPoints(BaseObject* op, BaseObject* gen, BaseDocument* doc, EffectorDataStruct* data, MoData* md, BaseThread* thread) override;
+	virtual void CalcPointValue(BaseObject* op, BaseObject* gen, BaseDocument* doc, EffectorDataStruct* data, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight) override;
+	virtual Vector CalcPointColor(BaseObject* op, BaseObject* gen, BaseDocument* doc, EffectorDataStruct* data, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight) override;
+	virtual Bool GetDEnabling(GeListNode* node, const DescID& id, const GeData& t_data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc) override;
+#else
 	virtual Bool InitEffector(GeListNode* node, Bool isCloneInit) override;
 
 	virtual maxon::Result<maxon::GenericData> InitPoints(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, MoData* md, BaseThread* thread) const override;
@@ -26,14 +33,18 @@ public:
 	virtual void CalcPointValue(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, const maxon::GenericData& extraData, MutableEffectorDataStruct& mdata, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight) const override;
 	virtual Vector CalcPointColor(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, const maxon::GenericData& extraData, const MutableEffectorDataStruct& mdata, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight) const override;
 
-	virtual EXECUTIONRESULT Execute(BaseObject* op, BaseDocument* doc, BaseThread* bt, Int32 priority, EXECUTIONFLAGS flags) override;
 	virtual Bool GetDEnabling(const GeListNode* node, const DescID& id, const GeData& t_data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc) const override;
+#endif
+
+	virtual EXECUTIONRESULT Execute(BaseObject* op, BaseDocument* doc, BaseThread* bt, Int32 priority, EXECUTIONFLAGS flags) override;
 
 	static NodeData* Alloc() { return NewObjClear(OceanSimulationEffector); }
 
 private:
 	mutable OceanSimulation::OceanRef oceanSimulationRef_; ///< the reference to the ocean simualtion
 	mutable maxon::Float currentTime_ = 0.0; ///< store the current time of the animation used in check dirty
+
+	maxon::Result<void> InitializePoints(const BaseObject* op, const BaseDocument* doc) const;
 
 	//----------------------------------------------------------------------------------------
 	/// Evaluate the result of the simulation and return the vectors for displacemenet, normals and jacobian

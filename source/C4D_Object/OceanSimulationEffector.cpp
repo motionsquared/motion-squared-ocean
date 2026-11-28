@@ -1,4 +1,3 @@
-#include "OceanBranding.h"
 // Cinema 4D ocean port: Manuel Magalhaes / Valkaari (2010-2013).
 // Copyright 2022 GameLogicDesign Limited. Kent Barber's HOT4D baseline.
 // C4D 2026 API adaptation incorporates work from Aitidi/HOT4D-C4D2026Plus.
@@ -8,20 +7,37 @@
 #include "c4d.h"
 #include "main.h"
 #include "c4d_symbols.h"
-#include "c4d_baseeffectorplugin.h"
 
 #include "description/OceanDescription.h"
 #include "OceanSimulation/OceanSimulation_decl.h"
 
 #include "OceanSimulationEffector.h"
 
+namespace
+{
+void ReadOceanParameter(const GeListNode& node, Int32 id, GeData& value)
+{
+#if MAXON_API_ABI_VERSION < 2023904
+	const BaseContainer* container = static_cast<const BaseObject&>(node).GetDataInstance();
+	if (container)
+		value = container->GetData(id);
+#else
+	node.GetParameter(CreateDescID(id), value, DESCFLAGS_GET::NONE);
+#endif
+}
+}
+
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationEffector::GetDEnabling(GeListNode* node, const DescID& id, const GeData& t_data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc)
+#else
 Bool OceanSimulationEffector::GetDEnabling(const GeListNode* node, const DescID& id, const GeData& t_data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc) const
+#endif
 {
 	if (id[0].id == OD_CURRENTTIME)
 	{
 		// current Time have to be disable if auto anim is on
 		GeData data;
-		node->GetParameter(CreateDescID(OD_AUTO_ANIM_TIME), data, DESCFLAGS_GET::NONE);
+		ReadOceanParameter(*node, OD_AUTO_ANIM_TIME, data);
 		return !data.GetBool();
 	}
 
@@ -36,6 +52,14 @@ Bool OceanSimulationEffector::GetDEnabling(const GeListNode* node, const DescID&
 //	return  EFFECTORFLAGS_TIMEDEPENDENT;
 // }
 
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationEffector::AddToExecution(BaseObject* op, PriorityList* list)
+{
+	list->Add(op, EXECUTIONPRIORITY_EXPRESSION, EXECUTIONFLAGS::NONE);
+	return true;
+}
+#endif
+
 EXECUTIONRESULT 	OceanSimulationEffector::Execute(BaseObject *op, BaseDocument *doc, BaseThread *bt, Int32 priority, EXECUTIONFLAGS flags)
 {
 
@@ -45,7 +69,7 @@ EXECUTIONRESULT 	OceanSimulationEffector::Execute(BaseObject *op, BaseDocument *
 	maxon::Bool doAutoTime;
 
 	GeData							uiData;
-	op->GetParameter(CreateDescID(OD_AUTO_ANIM_TIME), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_AUTO_ANIM_TIME, uiData);
 	doAutoTime = uiData.GetBool();
 
 	if (doAutoTime)
@@ -65,7 +89,11 @@ EXECUTIONRESULT 	OceanSimulationEffector::Execute(BaseObject *op, BaseDocument *
 
 }
 
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationEffector::InitEffector(GeListNode* node)
+#else
 Bool OceanSimulationEffector::InitEffector(GeListNode* node, Bool isCloneInit)
+#endif
 {
 
 	BaseObject		*op = (BaseObject*)node;
@@ -76,29 +104,36 @@ Bool OceanSimulationEffector::InitEffector(GeListNode* node, Bool isCloneInit)
 	if (!bc)
 		return false;
 
+#if MAXON_API_ABI_VERSION >= 2023904
 	if (!isCloneInit)
+#endif
 	{
-		op->SetParameter(CreateDescID(OD_OCEAN_RESOLUTION), GeData(7), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_SEED), GeData(12345), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_OCEAN_SIZE), GeData(400.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_WIND_SPEED), GeData(20.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_WIND_DIRECTION), GeData(120.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_SHRT_WAVELENGHT), GeData(0.01), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_WAVE_HEIGHT), GeData(30.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_CHOPAMOUNT), GeData(0.5), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_DAMP_REFLECT), GeData(1.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_WIND_ALIGNMENT), GeData(1.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_OCEAN_DEPTH), GeData(200.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_CURRENTTIME), GeData(0.0), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_TIMELOOP), GeData(90), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_TIMESCALE), GeData(0.5), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_AUTO_ANIM_TIME), GeData(true), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_DO_CATMU_INTER), GeData(false), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_DO_JACOBIAN), GeData(false), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_DO_CHOPYNESS), GeData(true), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_PSEL_THRES), GeData(0.1), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_JACOB_THRES), GeData(0.5), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_FOAM_THRES), GeData(0.03), DESCFLAGS_SET::NONE);
+#if MAXON_API_ABI_VERSION < 2023904
+		const auto setParameter = [bc](Int32 id, const GeData& value) { bc->SetData(id, value); };
+#else
+		const auto setParameter = [op](Int32 id, const GeData& value) { op->SetParameter(CreateDescID(id), value, DESCFLAGS_SET::NONE); };
+#endif
+		setParameter(OD_OCEAN_RESOLUTION, GeData(7));
+		setParameter(OD_SEED, GeData(12345));
+		setParameter(OD_OCEAN_SIZE, GeData(400.0));
+		setParameter(OD_WIND_SPEED, GeData(20.0));
+		setParameter(OD_WIND_DIRECTION, GeData(120.0));
+		setParameter(OD_SHRT_WAVELENGHT, GeData(0.01));
+		setParameter(OD_WAVE_HEIGHT, GeData(30.0));
+		setParameter(OD_CHOPAMOUNT, GeData(0.5));
+		setParameter(OD_DAMP_REFLECT, GeData(1.0));
+		setParameter(OD_WIND_ALIGNMENT, GeData(1.0));
+		setParameter(OD_OCEAN_DEPTH, GeData(200.0));
+		setParameter(OD_CURRENTTIME, GeData(0.0));
+		setParameter(OD_TIMELOOP, GeData(90));
+		setParameter(OD_TIMESCALE, GeData(0.5));
+		setParameter(OD_AUTO_ANIM_TIME, GeData(true));
+		setParameter(OD_DO_CATMU_INTER, GeData(false));
+		setParameter(OD_DO_JACOBIAN, GeData(false));
+		setParameter(OD_DO_CHOPYNESS, GeData(true));
+		setParameter(OD_PSEL_THRES, GeData(0.1));
+		setParameter(OD_JACOB_THRES, GeData(0.5));
+		setParameter(OD_FOAM_THRES, GeData(0.03));
 
 		bc->SetFloat(ID_MG_BASEEFFECTOR_MINSTRENGTH, -1.0);
 		bc->SetBool(ID_MG_BASEEFFECTOR_POSITION_ACTIVE, true);
@@ -120,14 +155,33 @@ Bool OceanSimulationEffector::InitEffector(GeListNode* node, Bool isCloneInit)
 	return true;
 }
 
+#if MAXON_API_ABI_VERSION < 2023904
+void OceanSimulationEffector::InitPoints(BaseObject* op, BaseObject* gen, BaseDocument* doc, EffectorDataStruct* data, MoData* md, BaseThread* thread)
+{
+	iferr_scope_handler
+	{
+		err.DiagOutput();
+		return;
+	};
+
+	InitializePoints(op, doc) iferr_return;
+}
+#else
 maxon::Result<maxon::GenericData> OceanSimulationEffector::InitPoints(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, MoData* md, BaseThread* thread) const
 {
+	iferr_scope;
+	InitializePoints(op, doc) iferr_return;
+	return maxon::GenericData();
+}
+#endif
 
+maxon::Result<void> OceanSimulationEffector::InitializePoints(const BaseObject* op, const BaseDocument* doc) const
+{
 	iferr_scope;
 
 	const BaseContainer* bc = op->GetDataInstance();
 	if (!bc)
-		return maxon::GenericData();
+		return maxon::OK;
 
 	if (oceanSimulationRef_ == nullptr)
 	{
@@ -139,56 +193,56 @@ maxon::Result<maxon::GenericData> OceanSimulationEffector::InitPoints(const Base
 	maxon::Bool						doChopyness, doAutoTime;
 
 	GeData							uiData;
-	op->GetParameter(CreateDescID(OD_OCEAN_RESOLUTION), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_OCEAN_RESOLUTION, uiData);
 	oceanResolution = 1 << uiData.GetInt32();
 
-	op->GetParameter(CreateDescID(OD_OCEAN_SIZE), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_OCEAN_SIZE, uiData);
 	oceanSize = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_SHRT_WAVELENGHT), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_SHRT_WAVELENGHT, uiData);
 	shrtWaveLenght = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_WAVE_HEIGHT), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_WAVE_HEIGHT, uiData);
 	waveHeight = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_WIND_SPEED), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_WIND_SPEED, uiData);
 	windSpeed = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_WIND_DIRECTION), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_WIND_DIRECTION, uiData);
 	windDirection = DegToRad(uiData.GetFloat());
 
-	op->GetParameter(CreateDescID(OD_WIND_ALIGNMENT), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_WIND_ALIGNMENT, uiData);
 	windAlign = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_DAMP_REFLECT), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_DAMP_REFLECT, uiData);
 	dampReflection = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_SEED), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_SEED, uiData);
 	seed = uiData.GetInt32();
 
-	op->GetParameter(CreateDescID(OD_OCEAN_DEPTH), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_OCEAN_DEPTH, uiData);
 	oceanDepth = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_CHOPAMOUNT), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_CHOPAMOUNT, uiData);
 	chopAmount = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_TIMELOOP), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_TIMELOOP, uiData);
 	timeLoop = uiData.GetInt32();
 
-	op->GetParameter(CreateDescID(OD_TIMESCALE), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_TIMESCALE, uiData);
 	timeScale = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_AUTO_ANIM_TIME), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_AUTO_ANIM_TIME, uiData);
 	doAutoTime = uiData.GetBool();
 
 	if (doAutoTime) currentTime_ = doc->GetTime().GetFrame(doc->GetFps());
 	if (!doAutoTime)
 	{
-		op->GetParameter(CreateDescID(OD_CURRENTTIME), uiData, DESCFLAGS_GET::NONE);
+		ReadOceanParameter(*op, OD_CURRENTTIME, uiData);
 		currentTime_ = uiData.GetFloat();
 	}
 
-	op->GetParameter(CreateDescID(OD_DO_CHOPYNESS), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_DO_CHOPYNESS, uiData);
 	doChopyness = uiData.GetBool();
 
 	if (oceanSimulationRef_.NeedUpdate(oceanResolution, oceanSize, shrtWaveLenght, waveHeight, windSpeed, windDirection, windAlign, dampReflection, seed))
@@ -198,7 +252,7 @@ maxon::Result<maxon::GenericData> OceanSimulationEffector::InitPoints(const Base
 
 	oceanSimulationRef_.Animate(currentTime_, timeLoop, timeScale, oceanDepth, chopAmount, true, doChopyness, false, false) iferr_return;
 
-	return maxon::GenericData();
+	return maxon::OK;
 }
 
 maxon::Result<void> OceanSimulationEffector::EvaluatePoint(const BaseObject* op, const maxon::Vector p, maxon::Vector &displacement) const
@@ -209,10 +263,10 @@ maxon::Result<void> OceanSimulationEffector::EvaluatePoint(const BaseObject* op,
 	maxon::Bool doCatmuInter;
 
 	GeData							uiData;
-	op->GetParameter(CreateDescID(OD_WAVE_HEIGHT), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_WAVE_HEIGHT, uiData);
 	waveHeight = uiData.GetFloat();
 
-	op->GetParameter(CreateDescID(OD_DO_CATMU_INTER), uiData, DESCFLAGS_GET::NONE);
+	ReadOceanParameter(*op, OD_DO_CATMU_INTER, uiData);
 	doCatmuInter = uiData.GetBool();
 
 	OceanSimulation::INTERTYPE interType = OceanSimulation::INTERTYPE::LINEAR;
@@ -228,7 +282,11 @@ maxon::Result<void> OceanSimulationEffector::EvaluatePoint(const BaseObject* op,
 	return  maxon::OK;
 }
 
+#if MAXON_API_ABI_VERSION < 2023904
+void OceanSimulationEffector::CalcPointValue(BaseObject* op, BaseObject* gen, BaseDocument* doc, EffectorDataStruct* data, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight)
+#else
 void OceanSimulationEffector::CalcPointValue(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, const maxon::GenericData& extraData, MutableEffectorDataStruct& mdata, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight) const
+#endif
 {
 	iferr_scope_handler
 	{
@@ -239,13 +297,23 @@ void OceanSimulationEffector::CalcPointValue(const BaseObject* op, const BaseObj
 
 	EvaluatePoint(op, globalpos, disp) iferr_return;
 
-	mdata._strengthValues.pos = disp;
-	mdata._strengthValues.rot = disp;
-	mdata._strengthValues.scale = disp;
+#if MAXON_API_ABI_VERSION < 2023904
+	// The R25 NoiseEffector SDK example exposes this array as EffectorStrengths.
+	auto& strengths = *reinterpret_cast<EffectorStrengths*>(data->strengths);
+#else
+	auto& strengths = mdata._strengthValues;
+#endif
+	strengths.pos = disp;
+	strengths.rot = disp;
+	strengths.scale = disp;
 
 }
 
+#if MAXON_API_ABI_VERSION < 2023904
+Vector OceanSimulationEffector::CalcPointColor(BaseObject* op, BaseObject* gen, BaseDocument* doc, EffectorDataStruct* data, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight)
+#else
 Vector OceanSimulationEffector::CalcPointColor(const BaseObject* op, const BaseObject* gen, const BaseDocument* doc, const EffectorDataStruct& data, const maxon::GenericData& extraData, const MutableEffectorDataStruct& mdata, Int32 index, MoData* md, const Vector& globalpos, Float fall_weight) const
+#endif
 {
 	iferr_scope_handler
 	{
@@ -262,10 +330,17 @@ Vector OceanSimulationEffector::CalcPointColor(const BaseObject* op, const BaseO
 
 Bool RegisterOceanSimulationEffector()
 {
-    if (!RegisterEffectorPlugin(MS_OCEAN_EFFECTOR_ID, "Hot4D Effector by Motion Squared"_s,
+#if MAXON_API_ABI_VERSION == 25004
+    const auto name = "Hot4D R25 Legacy Effector"_s;
+#elif MAXON_API_ABI_VERSION < 2026000
+    const auto name = "Hot4D Legacy Effector"_s;
+#else
+    const auto name = "Hot4D 2026 Legacy Effector"_s;
+#endif
+    if (!RegisterEffectorPlugin(MS_OCEAN_EFFECTOR_ID, name,
         OBJECT_CALL_ADDEXECUTION, OceanSimulationEffector::Alloc,
         "OOceanEffector"_s, AutoBitmap("motion-squared-effector.png"_s), 0)) return false;
-#ifdef MS_OCEAN_LEGACY_COMPAT
+#if defined(MS_OCEAN_LEGACY_COMPAT) || MAXON_API_ABI_VERSION < 2026000
     for (Int32 id : {1051489, 1057480})
     {
         if (FindPlugin(id, PLUGINTYPE::ANY)) continue;
@@ -276,22 +351,4 @@ Bool RegisterOceanSimulationEffector()
     }
 #endif
     return true;
-}
-
-Bool OceanSimulationEffector::GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const
-{
-    if (OceanBranding::Get(node, id, data, flags)) return true;
-    return EffectorData::GetDParameter(node, id, data, flags);
-}
-
-Bool OceanSimulationEffector::Message(GeListNode* node, Int32 type, void* data)
-{
-    if (OceanBranding::Message(type, data)) return true;
-    return EffectorData::Message(node, type, data);
-}
-
-Bool OceanSimulationEffector::GetDDescription(const GeListNode* node, Description* description, DESCFLAGS_DESC& flags) const
-{
-    if (!EffectorData::GetDDescription(node, description, flags)) return false;
-    return OceanBranding::Describe(description);
 }

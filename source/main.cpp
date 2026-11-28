@@ -12,9 +12,13 @@
 #include "c4d.h"
 #include "main.h"
 
+#if MAXON_API_ABI_VERSION >= 2025000
 namespace cinema {
+#endif
 Bool PluginStart()
 {
+	if (!RegisterOceanBanner())
+		return false;
 	if (!RegisterOceanSimulationDescription())
 		return false;
 	if (!RegisterOceanSimulationDeformer())
@@ -48,4 +52,6 @@ Bool PluginMessage(Int32 id, void *data)
 	return false;
 }
 
+#if MAXON_API_ABI_VERSION >= 2025000
 }
+#endif

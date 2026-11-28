@@ -1,19 +1,19 @@
-# Hot4D by Motion Squared development build
+# Hot4D 2026 Legacy by M2 changelog
 
-- Added Motion Squared icons and a fixed-size settings banner to the deformer and effector.
-- Renamed the deformer and effector commands to Hot4D by Motion Squared and Hot4D Effector by Motion Squared.
+## v2026-legacy.1
 
+- Added five Windows x64 builds covering R25 and S26, 2023–2025, and 2026–2027.
+- Added Motion Squared icons and a fixed-height settings banner that follows the Attributes Manager width.
+- Named the Extensions submenu and commands for each build.
 - Adapted deformer and MoGraph callbacks and field sampling for Cinema 4D 2026,
   incorporating Aitidi's API integration while retaining Kent's resource schema.
-- Added optional legacy handlers for Valkaari S24 and Kent object IDs.
+- Added compatibility handlers for Valkaari S24 and Kent object IDs.
 - Assigned separate resource names to legacy handlers so their parameters remain animatable.
-- Preserved legacy parameter values, tag links and animation tracks in place;
-  legacy objects retain their original IDs when saved.
+- Preserved legacy parameter values, tag links, animation tracks and object IDs when saving scenes.
 - Added separate development-only Motion Squared creation IDs.
 - Preserved all-zero weight masks and restored foam-tag undo recording.
 - Moved point-selection writes out of the parallel evaluation loop.
 - Guarded degenerate normalization ranges and zero loop/time-scale values.
 - Updated CMake registration and isolated the simulation's module identity.
 
-Compatibility scope is limited to verified source schemas and tested scenes.
-This is not a claim that every historical HOT4D release is supported.
+See [validation](VALIDATION.md) for SDK and host checks and [compatibility](COMPATIBILITY.md) for the legacy scene schemas.

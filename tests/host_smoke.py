@@ -47,24 +47,40 @@ def evaluate(doc,mesh):
 
 flush()
 try:
+    ocean_group_id = 1000
+    banner_row_id = 20001
+    banner_id = 20000
+    banner_gui_id = 1000004
     for branded_type in (1000001, 1000002, 1051458, 1051489, 1057479, 1057480):
         branded = c4d.BaseObject(branded_type)
-        ocean_controls = [(bc, did) for bc, did, gid in branded.GetDescription(c4d.DESCFLAGS_DESC_NONE)
-                          if gid.GetDepth() and gid[0].id == 1000]
-        check('banner first in ocean settings '+str(branded_type),
-              bool(ocean_controls) and ocean_controls[0][1][0].id == 20000)
-        banner = next(bc for bc, did in ocean_controls if did[0].id == 20000)
-        report.setdefault('branding', []).append({'type': branded_type, 'gui': banner[c4d.DESC_CUSTOMGUI],
-            'animate': banner[c4d.DESC_ANIMATE], 'hidden': banner[c4d.DESC_HIDE]})
-        check('banner display-only '+str(branded_type),
-              banner[c4d.DESC_CUSTOMGUI] == c4d.CUSTOMGUI_BITMAPBUTTON
+        description = branded.GetDescription(c4d.DESCFLAGS_DESC_NONE)
+        ocean_rows = [did[0] for _, did, gid in description
+                      if gid.GetDepth() and gid[0].id == ocean_group_id]
+        check(f'banner row first in ocean settings {branded_type}',
+              bool(ocean_rows) and ocean_rows[0].id == banner_row_id
+              and ocean_rows[0].dtype == c4d.DTYPE_GROUP)
+
+        row_controls = [(bc, did[0]) for bc, did, gid in description
+                        if gid.GetDepth() and gid[0].id == banner_row_id]
+        check(f'banner is the only control in its row {branded_type}',
+              len(row_controls) == 1 and row_controls[0][1].id == banner_id
+              and row_controls[0][1].dtype == c4d.DTYPE_STRING)
+
+        banner, _ = row_controls[0]
+        report.setdefault('branding', []).append({
+            'type': branded_type,
+            'gui': banner[c4d.DESC_CUSTOMGUI],
+            'animate': banner[c4d.DESC_ANIMATE],
+            'hidden': banner[c4d.DESC_HIDE],
+            'scale_h': banner[c4d.DESC_SCALEH],
+        })
+        check(f'banner display-only and scales horizontally {branded_type}',
+              banner[c4d.DESC_CUSTOMGUI] == banner_gui_id
               and banner[c4d.DESC_ANIMATE] == c4d.DESC_ANIMATE_OFF
-              and not banner[c4d.DESC_HIDE])
-        check('banner uses a fixed strip size '+str(branded_type),
-              not banner[c4d.DESC_SCALEH] and not banner[c4d.DESC_FITH]
-              and banner[c4d.BITMAPBUTTON_IGNORE_BITMAP_HEIGHT]
-              and banner[c4d.BITMAPBUTTON_FORCE_SIZE] == 144
-              and banner[c4d.BITMAPBUTTON_FORCE_SIZE_Y] == 48)
+              and not banner[c4d.DESC_HIDE]
+              and banner[c4d.DESC_SCALEH]
+              and not banner[c4d.DESC_FITH]
+              and not banner[c4d.DESC_ALIGNLEFT])
     outputs=[]
     documents=[]
     for type_id in (1000001,1051458,1057479):

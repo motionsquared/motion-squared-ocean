@@ -49,7 +49,8 @@ enum
 	OD_RESO_14 = 14,
 
 	// UI only. Never insert into the historical parameter sequence.
-	OD_BRAND_BANNER = 20000
+	OD_BRAND_BANNER = 20000,
+	OD_BRAND_BANNER_ROW
 };
 
 #endif

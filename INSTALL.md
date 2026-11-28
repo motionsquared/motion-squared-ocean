@@ -1,14 +1,18 @@
-# Private development build — Cinema 4D 2026 Windows x64
+# Install Hot4D 2026 Legacy by M2 on Windows x64
 
-1. Extract this archive to a separate test folder.
-2. Add the extracted motion-squared-ocean folder to Cinema 4D 2026's plugin search paths and restart Cinema 4D.
-3. Find **Hot4D by Motion Squared** or **Hot4D Effector by Motion Squared** in Cinema 4D's command search.
-4. For the deformer, place it under a subdivided editable polygon surface. Use Create Foam Tags when vertex-colour output is needed.
+1. Download the ZIP for your Cinema 4D version from the [release page](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.1).
+2. Quit Cinema 4D and extract the ZIP.
+3. Copy the complete plugin folder from the archive to the **plugins** directory in that version's Cinema 4D preferences. You can also add the folder through **Preferences → Plugins**. Keep the `.xdl64` binary and `res` folder together.
+4. Restart Cinema 4D. Open the named submenu under **Extensions**, or search for **Hot4D** in the command search.
 
-Use this test build without another HOT4D binary loaded into that Cinema 4D process. It registers hidden Valkaari S24 and Kent compatibility handlers, so matching old nodes can retain their existing IDs and settings.
+| Cinema 4D version | Plugin folder and submenu |
+| --- | --- |
+| R25.009 and later R25 releases, plus S26 | Hot4D R25 Legacy |
+| 2023.0.1 and later 2023 releases, 2024.0.2 and later 2024 releases, and 2025 | Hot4D Legacy |
+| 2026 and 2027 | Hot4D 2026 Legacy |
 
-New Motion Squared objects currently use development-only IDs. Do not use them for production scenes that must survive future releases. Permanent Maxon IDs are required before release.
+The effector adds **Effector** to the corresponding command name. To use the deformer, place it under a subdivided editable polygon surface. Use **Create Foam Tags** for vertex-colour output.
 
-This build has been tested in Cinema 4D 2026.3.4 on Windows. Older Cinema 4D versions and macOS are not covered by this package. See VALIDATION.md and COMPATIBILITY.md for the tested compatibility scope.
+Load one HOT4D implementation per Cinema 4D process because the legacy IDs overlap. Test the prerelease on copies of your scenes. Newly created Hot4D objects use temporary plugin IDs.
 
-Corresponding GPL source is included in corresponding-source. The Maxon SDK and compiler are separate build dependencies.
+See [validation](VALIDATION.md) and [scene compatibility](COMPATIBILITY.md) for testing and supported scene types. Each ZIP includes its corresponding GPL source under `corresponding-source`. Rebuilding requires the separate Maxon SDK and toolchain.

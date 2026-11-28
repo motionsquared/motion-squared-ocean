@@ -15,7 +15,7 @@ if validation.get('stage')!='complete' or not all(t['passed'] for t in validatio
 out=root/'dist'
 out.mkdir(exist_ok=True)
 target=out/'Motion-Squared-Ocean-2026-Windows-DEVELOPMENT.zip'
-prefix='motion-squared-ocean/'
+prefix='Hot4D 2026 Legacy/'
 with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
     z.write(binary,prefix+binary.name)
     for f in (root/'res').rglob('*'):

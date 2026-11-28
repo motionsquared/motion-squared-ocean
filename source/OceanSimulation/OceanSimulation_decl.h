@@ -7,6 +7,7 @@
 //  Copyright (c) 2022 GameLogicDesign Limited.All rights reserved.
 //
 
+#include "OceanSdkVersion.h"
 #include "maxon/objectbase.h"
 #include "maxon/vector.h"
 #include "maxon/vector2d.h"
@@ -14,7 +15,9 @@
 
 
 namespace OceanSimulation {
+#if MAXON_API_ABI_VERSION >= 2025000
     namespace reflection = maxon::reflection;
+#endif
 	//----------------------------------------------------------------------------------------
 	/// interpolation enumeration
 	//----------------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
-Motion Squared Ocean source: https://github.com/motionsquared/motion-squared-ocean
+Source for Hot4D 2026 Legacy by M2
+https://github.com/motionsquared/hot4d-2026-legacy-by-m2
 Based on https://github.com/kentbarber/HOT4D and https://github.com/Valkaari/HOT4D.
 See THIRD-PARTY-NOTICES.md and LICENSE.txt for attribution and licensing.

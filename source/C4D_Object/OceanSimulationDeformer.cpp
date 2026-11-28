@@ -1,4 +1,3 @@
-#include "OceanBranding.h"
 // Cinema 4D ocean port: Manuel Magalhaes / Valkaari (2010-2013).
 // Copyright 2022 GameLogicDesign Limited. Kent Barber's HOT4D baseline.
 // C4D 2026 API adaptation incorporates work from Aitidi/HOT4D-C4D2026Plus.
@@ -35,6 +34,13 @@
 
 namespace
 {
+#if MAXON_API_ABI_VERSION < 2023904
+	DescID CreateDescID(Int32 id)
+	{
+		return DescID(id);
+	}
+#endif
+
 	static inline Bool IsFiniteScalar(const maxon::Float value)
 	{
 		return std::isfinite(value) != 0;
@@ -71,10 +77,18 @@ Bool OceanSimulationDeformer::EnsureFalloff(BaseObject* op) const
 	if (falloff_)
 		return true;
 
-	falloff_ = C4D_Falloff::Alloc(op->GetDataInstance());
-	if (!falloff_)
+#if MAXON_API_ABI_VERSION < 2023904
+	BaseContainer* container = op->GetDataInstance();
+	if (!container)
 		return false;
-	if (!falloff_->SetMode(FIELDS) || !falloff_->InitFalloff(nullptr, op))
+	falloff_ = C4D_Falloff::Alloc();
+	const Bool initialized = falloff_ && falloff_->SetMode(FIELDS, container)
+		&& falloff_->InitFalloff(container, nullptr, op);
+#else
+	falloff_ = C4D_Falloff::Alloc(op->GetDataInstance());
+	const Bool initialized = falloff_ && falloff_->SetMode(FIELDS) && falloff_->InitFalloff(nullptr, op);
+#endif
+	if (!initialized)
 	{
 		C4D_Falloff::Free(falloff_);
 		return false;
@@ -136,12 +150,17 @@ Bool OceanSimulationDeformer::EnsureJacobianFoamTags(BaseObject* op) const
 
 Bool OceanSimulationDeformer::Message(GeListNode *node, Int32 type, void *t_data)
 {
-	if (OceanBranding::Message(type, t_data)) return true;
 	BaseObject* op = static_cast<BaseObject*>(node);
 	if (!falloff_)
 		EnsureFalloff(op);
 	if (falloff_)
+	{
+#if MAXON_API_ABI_VERSION < 2023904
+		falloff_->Message(type, op->GetDataInstance(), t_data);
+#else
 		falloff_->Message(static_cast<BaseList2D*>(node), type, t_data);
+#endif
+	}
 
 	switch (type)
 	{
@@ -178,7 +197,11 @@ Bool OceanSimulationDeformer::Message(GeListNode *node, Int32 type, void *t_data
 	return true;
 }
 
-Bool OceanSimulationDeformer::Init(GeListNode *node, Bool isCloneInit)
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationDeformer::Init(GeListNode* node)
+#else
+Bool OceanSimulationDeformer::Init(GeListNode* node, Bool isCloneInit)
+#endif
 {
 	iferr_scope_handler
 	{
@@ -192,7 +215,9 @@ Bool OceanSimulationDeformer::Init(GeListNode *node, Bool isCloneInit)
 	if (!op)
 		return false;
 
+#if MAXON_API_ABI_VERSION >= 2023904
 	if (!isCloneInit)
+#endif
 	{
 		op->SetParameter(CreateDescID(OD_OCEAN_RESOLUTION), GeData(7), DESCFLAGS_SET::NONE);
 		op->SetParameter(CreateDescID(OD_SEED), GeData(12345), DESCFLAGS_SET::NONE);
@@ -226,7 +251,11 @@ Bool OceanSimulationDeformer::Init(GeListNode *node, Bool isCloneInit)
 	return true;
 }
 
-Bool OceanSimulationDeformer::GetDDescription(const GeListNode *node, Description *description, DESCFLAGS_DESC &flags) const
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationDeformer::GetDDescription(GeListNode* node, Description* description, DESCFLAGS_DESC& flags)
+#else
+Bool OceanSimulationDeformer::GetDDescription(const GeListNode* node, Description* description, DESCFLAGS_DESC& flags) const
+#endif
 {
 	BaseObject *op = (BaseObject*)node;
 	if (!falloff_)
@@ -240,44 +269,72 @@ Bool OceanSimulationDeformer::GetDDescription(const GeListNode *node, Descriptio
 	// Add the falloff interface
 	if (falloff_)
 	{
+#if MAXON_API_ABI_VERSION < 2023904
+		BaseContainer* container = op->GetDataInstance();
+		if (!falloff_->SetMode(FIELDS, container)
+			|| !falloff_->AddFalloffToDescription(description, container, DESCFLAGS_DESC::NONE))
+			return false;
+#else
 		if (!falloff_->SetMode(FIELDS))
-			return false; // The falloff parameters have to have been setup before it can be added to the description, this like makes sure of that
+			return false;
 		if (!falloff_->AddFalloffToDescription(op, description, DESCFLAGS_DESC::NONE))
 			return false;
+#endif
 	}
 
-	if (!OceanBranding::Describe(description)) return false;
 	flags |= DESCFLAGS_DESC::LOADED;
 
 	return true;
 }
 
-Bool OceanSimulationDeformer::CopyTo(NodeData *dest, const GeListNode *snode, GeListNode *dnode, COPYFLAGS flags, AliasTrans *trn) const
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationDeformer::CopyTo(NodeData* dest, GeListNode* snode, GeListNode* dnode, COPYFLAGS flags, AliasTrans* trn)
+#else
+Bool OceanSimulationDeformer::CopyTo(NodeData* dest, const GeListNode* snode, GeListNode* dnode, COPYFLAGS flags, AliasTrans* trn) const
+#endif
 {
 	OceanSimulationDeformer *df = (OceanSimulationDeformer*)dest;
 	if (!df)
 		return false;
 	if (falloff_ && df->falloff_)
+	{
+#if MAXON_API_ABI_VERSION < 2023904
+		if (!falloff_->CopyTo(df->falloff_))
+#else
 		if (!falloff_->CopyTo(df->falloff_, static_cast<BaseList2D*>(dnode)))
+#endif
 			return false;
+	}
 	return ObjectData::CopyTo(dest, snode, dnode, flags, trn);
 }
 
+#if MAXON_API_ABI_VERSION >= 2023904
 maxon::Result<Bool> OceanSimulationDeformer::GetAccessedObjects(const BaseList2D* node, METHOD_ID method, AccessedObjectsCallback& access) const
 {
 	return GetAccessedObjectsDeformerBase(node, falloff_, method, access);
 }
+#endif
 
 DRAWRESULT OceanSimulationDeformer::Draw(BaseObject *op, DRAWPASS drawpass, BaseDraw *bd, BaseDrawHelp *bh)
 {
 	if (!op->GetDeformMode())
 		return DRAWRESULT::SKIP;
 	if (falloff_)
+	{
+#if MAXON_API_ABI_VERSION < 2023904
+		falloff_->Draw(bd, bh, drawpass, op->GetDataInstance());
+#else
 		falloff_->Draw(op, bd, bh, drawpass);
+#endif
+	}
 	return ObjectData::Draw(op, drawpass, bd, bh);
 }
 
-Bool OceanSimulationDeformer::GetDEnabling(const GeListNode *node, const DescID &id, const GeData &t_data, DESCFLAGS_ENABLE flags, const BaseContainer *itemdesc) const
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationDeformer::GetDEnabling(GeListNode* node, const DescID& id, const GeData& t_data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc)
+#else
+Bool OceanSimulationDeformer::GetDEnabling(const GeListNode* node, const DescID& id, const GeData& t_data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc) const
+#endif
 {
 	GeData data;
 
@@ -308,23 +365,45 @@ Bool OceanSimulationDeformer::GetDEnabling(const GeListNode *node, const DescID 
 	return SUPER::GetDEnabling(node, id, t_data, flags, itemdesc);
 }
 
-Int32 OceanSimulationDeformer::GetHandleCount(const BaseObject *op) const
+#if MAXON_API_ABI_VERSION < 2023904
+Int32 OceanSimulationDeformer::GetHandleCount(BaseObject* op)
+#else
+Int32 OceanSimulationDeformer::GetHandleCount(const BaseObject* op) const
+#endif
 {
 	if (falloff_)
+	{
+#if MAXON_API_ABI_VERSION < 2023904
+		return falloff_->GetHandleCount(op->GetDataInstance());
+#else
 		return falloff_->GetHandleCount();
+#endif
+	}
 	return 0;
 }
 
 void OceanSimulationDeformer::GetHandle(BaseObject *op, Int32 i, HandleInfo &info)
 {
 	if (falloff_)
+	{
+#if MAXON_API_ABI_VERSION < 2023904
+		falloff_->GetHandle(i, op->GetDataInstance(), info);
+#else
 		falloff_->GetHandle(i, info);
+#endif
+	}
 }
 
 void OceanSimulationDeformer::SetHandle(BaseObject *op, Int32 i, Vector p, const HandleInfo &info)
 {
 	if (falloff_)
+	{
+#if MAXON_API_ABI_VERSION < 2023904
+		falloff_->SetHandle(i, p, op->GetDataInstance(), info);
+#else
 		falloff_->SetHandle(i, p, info);
+#endif
+	}
 }
 
 Bool OceanSimulationDeformer::AddToExecution(BaseObject* op, PriorityList* list)
@@ -356,7 +435,11 @@ EXECUTIONRESULT OceanSimulationDeformer::Execute(BaseObject* op, BaseDocument* d
 	return EXECUTIONRESULT::OK;
 }
 
+#if MAXON_API_ABI_VERSION < 2023904
+void OceanSimulationDeformer::CheckDirty(BaseObject* op, BaseDocument* doc)
+#else
 void OceanSimulationDeformer::CheckDirty(BaseObject* op, const BaseDocument* doc)
+#endif
 {
 	if (!falloff_)
 		EnsureFalloff(op);
@@ -364,7 +447,11 @@ void OceanSimulationDeformer::CheckDirty(BaseObject* op, const BaseDocument* doc
 	// fields
 	if (falloff_)
 	{
-		Int32 dirty = falloff_->GetDirty(op, doc);
+#if MAXON_API_ABI_VERSION < 2023904
+		const Int32 dirty = falloff_->GetDirty(doc, op->GetDataInstance());
+#else
+		const Int32 dirty = falloff_->GetDirty(op, doc);
+#endif
 		if (dirty != falloffDirtyCheck_)
 		{
 			op->SetDirty(DIRTYFLAGS::DATA);
@@ -394,7 +481,11 @@ void OceanSimulationDeformer::CheckDirty(BaseObject* op, const BaseDocument* doc
 
 }
 
-Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocument *doc, BaseObject *op, const Matrix &op_mg, const Matrix &mod_mg, Float lod, Int32 flags, BaseThread *thread) const
+#if MAXON_API_ABI_VERSION < 2023904
+Bool OceanSimulationDeformer::ModifyObject(BaseObject* mod, BaseDocument* doc, BaseObject* op, const Matrix& op_mg, const Matrix& mod_mg, Float lod, Int32 flags, BaseThread* thread)
+#else
+Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocument* doc, BaseObject* op, const Matrix& op_mg, const Matrix& mod_mg, Float lod, Int32 flags, BaseThread* thread) const
+#endif
 {
 	if (!falloff_)
 		EnsureFalloff(const_cast<BaseObject*>(mod));
@@ -558,7 +649,11 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocu
 
 	if (stag)
 	{
+#if MAXON_API_ABI_VERSION < 2023904
+		bsp = stag->GetBaseSelect();
+#else
 		bsp = stag->GetWritableBaseSelect();
+#endif
 		if (bsp)
 			bsp->DeselectAll();
 	}
@@ -583,20 +678,21 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocu
 		return false;
 	};
 
-	const Bool hasFalloffContent = falloff_->HasContent();
 	FieldInput inputs(padr, pcnt, op_mg);
+#if MAXON_API_ABI_VERSION < 2023904
+	BaseContainer* container = mod->GetDataInstance();
+	const Bool hasFalloffContent = falloff_->HasContent(container);
+	if (hasFalloffContent && (!falloff_->InitFalloff(container, doc, mod)
+		|| !falloff_->PreSample(doc, mod, inputs, FIELDSAMPLE_FLAG::VALUE)))
+		return false;
+#else
+	const Bool hasFalloffContent = falloff_->HasContent();
 	FieldOutput fieldSamples;
 	FalloffDataData falloffData;
-	Bool outputsOK = false;
-	if (hasFalloffContent)
-	{
-		if (falloff_->InitFalloff(doc, mod, falloffData))
-			outputsOK = falloff_->PreSample(mod, doc, inputs, fieldSamples, falloffData, FIELDSAMPLE_FLAG::VALUE);
-		else
-            return false;
-        if (!outputsOK)
-            return false;
-	}
+	if (hasFalloffContent && (!falloff_->InitFalloff(doc, mod, falloffData)
+		|| !falloff_->PreSample(mod, doc, inputs, fieldSamples, falloffData, FIELDSAMPLE_FLAG::VALUE)))
+		return false;
+#endif
 
 	OceanSimulation::INTERTYPE interType = OceanSimulation::INTERTYPE::LINEAR;
 	if (doCatmuInter)
@@ -613,7 +709,11 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocu
 	for (maxon::Int32 i = 0; i < pcnt; ++i)
 		storeSelection[i] = false;
 
-	auto updatePoints = [this, &mod, &padr, &interType, &doChopyness, &doJacobian, &outputsOK, &fieldSamples, &falloffData, &weight, &jacobmaptag, &jacobpoint, &pselThres, &storeJminus, &storeSelection, &doDeform](maxon::Int32 i)
+	auto updatePoints = [this, &padr, &interType, &doChopyness, &doJacobian, hasFalloffContent,
+#if MAXON_API_ABI_VERSION >= 2023904
+		&mod, &fieldSamples, &falloffData,
+#endif
+		&weight, &jacobmaptag, &jacobpoint, &pselThres, &storeJminus, &storeSelection, &doDeform](maxon::Int32 i)
 	{
 
 		iferr_scope_handler
@@ -632,11 +732,15 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocu
 			return;
 
 		Float fallOffSampleValue(1.0);
-		if (outputsOK)
+		if (hasFalloffContent)
 		{
+#if MAXON_API_ABI_VERSION < 2023904
+			falloff_->Sample(p, &fallOffSampleValue, true, 0.0, nullptr, i);
+#else
 			falloff_->Sample(mod, p, &fallOffSampleValue, &fieldSamples, falloffData, true, 0.0, i);
+#endif
 			if (!IsFiniteScalar(fallOffSampleValue))
-                fallOffSampleValue = 0.0;
+				fallOffSampleValue = 0.0;
 		}
 		disp *= fallOffSampleValue;
 
@@ -837,10 +941,17 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject *mod, const BaseDocu
 
 Bool RegisterOceanSimulationDeformer()
 {
-    if (!RegisterObjectPlugin(MS_OCEAN_DEFORMER_ID, "Hot4D by Motion Squared"_s,
+#if MAXON_API_ABI_VERSION == 25004
+    const String name = "Hot4D R25 Legacy"_s;
+#elif MAXON_API_ABI_VERSION < 2026000
+    const String name = "Hot4D Legacy"_s;
+#else
+    const String name = "Hot4D 2026 Legacy"_s;
+#endif
+    if (!RegisterObjectPlugin(MS_OCEAN_DEFORMER_ID, name,
         OBJECT_MODIFIER | OBJECT_CALL_ADDEXECUTION, OceanSimulationDeformer::Alloc,
         "OOceanDeformer"_s, AutoBitmap("motion-squared-ocean.png"_s), 0)) return false;
-#ifdef MS_OCEAN_LEGACY_COMPAT
+#if defined(MS_OCEAN_LEGACY_COMPAT) || MAXON_API_ABI_VERSION < 2026000
     for (Int32 id : {1051458, 1057479})
     {
         if (FindPlugin(id, PLUGINTYPE::ANY))
@@ -855,10 +966,4 @@ Bool RegisterOceanSimulationDeformer()
     }
 #endif
     return true;
-}
-
-Bool OceanSimulationDeformer::GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const
-{
-    if (OceanBranding::Get(node, id, data, flags)) return true;
-    return ObjectData::GetDParameter(node, id, data, flags);
 }

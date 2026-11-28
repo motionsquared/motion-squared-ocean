@@ -5,6 +5,7 @@ param(
     [string]$Python = 'python',
     [string]$Configuration = 'Release',
     [string]$Toolset = 'ClangCL',
+    [string]$BuildDirectory,
     [int]$Jobs = 1,
     [string]$CinemaExecutable = 'C:/Program Files/Maxon Cinema 4D 2026/Cinema 4D.exe'
 )
@@ -12,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $Python = (& $Python -c 'import sys; print(sys.executable)').Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Python 3 is required for the Maxon source processor.' }
 $oceanRoot = Split-Path -Parent $PSScriptRoot
-$oceanBuild = Join-Path $oceanRoot "build/$Toolset"
+$oceanBuild = if ($BuildDirectory) { $BuildDirectory } else { Join-Path $oceanRoot "build/$Toolset" }
 New-Item -ItemType Directory -Path $oceanBuild -Force | Out-Null
 $oceanCustomPaths = Join-Path $oceanBuild 'custom_paths.txt'
 Set-Content -LiteralPath $oceanCustomPaths -Value ('MODULE ' + ($oceanRoot -replace '\\','/'))

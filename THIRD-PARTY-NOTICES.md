@@ -1,4 +1,4 @@
-# Hot4D by Motion Squared attribution
+# Hot4D 2026 Legacy by M2 attribution
 
 This is a modified HOT4D Cinema 4D plugin distributed under GNU GPL version 2.
 The complete licence is in LICENSE.txt. Changes are documented in CHANGELOG.md.
@@ -10,8 +10,8 @@ The complete licence is in LICENSE.txt. Changes are documented in CHANGELOG.md.
   https://github.com/kentbarber/HOT4D (baseline e46775b).
 - Cinema 4D 2026 adaptation: Aitidi and contributors.
   https://github.com/Aitidi/HOT4D-C4D2026Plus (reference 651a5b6).
-- Motion Squared adaptation: 2026 compatibility handlers, parameter preservation,
-  mask handling, undo, diagnostics cleanup and build configuration.
+- Motion Squared adaptation: legacy compatibility handlers, parameter preservation,
+  mask handling, undo, and Windows build configuration.
 
 The Maxon Cinema 4D SDK is a separate build dependency and is not included in the
 plugin source distribution. Upstream README.txt is retained for historical
@@ -19,4 +19,4 @@ dependency notices. No ownership of upstream work or endorsement is claimed.
 
 ## Branding artwork
 
-The settings banner is an AI-assisted adaptation of Visualdon's "Floating in Space" render. The wave icons were drawn for this fork.
+The settings banner background uses Visualdon's "Floating in Space" render. The wave icons were drawn for this fork.

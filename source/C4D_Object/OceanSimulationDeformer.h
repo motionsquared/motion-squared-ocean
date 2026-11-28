@@ -14,7 +14,9 @@
 #include "c4d_falloffdata.h"
 #include "OceanSimulation/OceanSimulation_decl.h"
 
+#if MAXON_API_ABI_VERSION >= 2025000
 using namespace cinema;
+#endif
 
 class OceanSimulationDeformer : public ObjectData
 {
@@ -34,31 +36,37 @@ private:
 	Bool						EnsureJacobianFoamTags(BaseObject* op) const;
 
 public:
-	virtual Bool GetDParameter(const GeListNode* node, const DescID& id, GeData& data, DESCFLAGS_GET& flags) const override;
 	virtual ~OceanSimulationDeformer()
 	{
 		C4D_Falloff::Free(falloff_);
 	}
 
-	virtual Int32				GetHandleCount(const BaseObject *op) const override;
-	virtual void				GetHandle(BaseObject *op, Int32 i, HandleInfo &info) override;
-	virtual void				SetHandle(BaseObject *op, Int32 i, Vector p, const HandleInfo &info) override;
-	virtual Bool				CopyTo(NodeData *dest, const GeListNode *snode, GeListNode *dnode, COPYFLAGS flags, AliasTrans *trn) const override;
-	virtual DRAWRESULT			Draw(BaseObject *op, DRAWPASS drawpass, BaseDraw *bd, BaseDrawHelp *bh) override;
-
-	virtual Bool				GetDDescription(const GeListNode *node, Description *description, DESCFLAGS_DESC &flags) const override;
-
-	virtual void				CheckDirty(BaseObject* op, const BaseDocument* doc) override;
-	virtual Bool				GetDEnabling(const GeListNode *node, const DescID &id, const GeData &t_data, DESCFLAGS_ENABLE flags, const BaseContainer *itemdesc) const override;
-	virtual Bool				AddToExecution(BaseObject* op, PriorityList* list) override;
-	virtual EXECUTIONRESULT		Execute(BaseObject* op, BaseDocument* doc, BaseThread* bt, Int32 priority, EXECUTIONFLAGS flags) override;
-
-	virtual Bool                Init(GeListNode *node, Bool isCloneInit) override;
-	// removed free because of the use of reference of ocean object
-	// virtual void				Free(GeListNode *node);
-	virtual Bool                Message(GeListNode *node, Int32 type, void *t_data) override;
-	virtual Bool                ModifyObject(const BaseObject *mod, const BaseDocument *doc, BaseObject *op, const Matrix &op_mg, const Matrix &mod_mg, Float lod, Int32 flags, BaseThread *thread) const override;
+// Cinema 4D 2024 introduced const callbacks and clone-aware initialization.
+#if MAXON_API_ABI_VERSION < 2023904
+	virtual Bool Init(GeListNode* node) override;
+	virtual Int32 GetHandleCount(BaseObject* op) override;
+	virtual Bool GetDDescription(GeListNode* node, Description* description, DESCFLAGS_DESC& flags) override;
+	virtual Bool GetDEnabling(GeListNode* node, const DescID& id, const GeData& data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc) override;
+	virtual Bool CopyTo(NodeData* dest, GeListNode* snode, GeListNode* dnode, COPYFLAGS flags, AliasTrans* trn) override;
+	virtual void CheckDirty(BaseObject* op, BaseDocument* doc) override;
+	virtual Bool ModifyObject(BaseObject* mod, BaseDocument* doc, BaseObject* op, const Matrix& op_mg, const Matrix& mod_mg, Float lod, Int32 flags, BaseThread* thread) override;
+#else
+	virtual Bool Init(GeListNode* node, Bool isCloneInit) override;
+	virtual Int32 GetHandleCount(const BaseObject* op) const override;
+	virtual Bool GetDDescription(const GeListNode* node, Description* description, DESCFLAGS_DESC& flags) const override;
+	virtual Bool GetDEnabling(const GeListNode* node, const DescID& id, const GeData& data, DESCFLAGS_ENABLE flags, const BaseContainer* itemdesc) const override;
+	virtual Bool CopyTo(NodeData* dest, const GeListNode* snode, GeListNode* dnode, COPYFLAGS flags, AliasTrans* trn) const override;
+	virtual void CheckDirty(BaseObject* op, const BaseDocument* doc) override;
+	virtual Bool ModifyObject(const BaseObject* mod, const BaseDocument* doc, BaseObject* op, const Matrix& op_mg, const Matrix& mod_mg, Float lod, Int32 flags, BaseThread* thread) const override;
 	virtual maxon::Result<Bool> GetAccessedObjects(const BaseList2D* node, METHOD_ID method, AccessedObjectsCallback& access) const override;
+#endif
+
+	virtual void GetHandle(BaseObject* op, Int32 i, HandleInfo& info) override;
+	virtual void SetHandle(BaseObject* op, Int32 i, Vector p, const HandleInfo& info) override;
+	virtual DRAWRESULT Draw(BaseObject* op, DRAWPASS drawpass, BaseDraw* bd, BaseDrawHelp* bh) override;
+	virtual Bool AddToExecution(BaseObject* op, PriorityList* list) override;
+	virtual EXECUTIONRESULT Execute(BaseObject* op, BaseDocument* doc, BaseThread* bt, Int32 priority, EXECUTIONFLAGS flags) override;
+	virtual Bool Message(GeListNode* node, Int32 type, void* data) override;
 
 	static NodeData *Alloc() { return NewObjClear(OceanSimulationDeformer); }
 };

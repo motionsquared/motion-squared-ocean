@@ -11,7 +11,11 @@
 #include "description/OceanDescription.h"
 #include "main.h"
 
-cinema::Bool RegisterOceanSimulationDescription()
+#if MAXON_API_ABI_VERSION >= 2025000
+using namespace cinema;
+#endif
+
+Bool RegisterOceanSimulationDescription()
 {
-	return cinema::RegisterDescription(MS_OCEAN_DESCRIPTION_ID, "OceanDescription"_s);
+	return RegisterDescription(MS_OCEAN_DESCRIPTION_ID, "OceanDescription"_s);
 }
