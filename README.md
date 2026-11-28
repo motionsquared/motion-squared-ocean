@@ -2,6 +2,10 @@
 
 An open-source ocean deformer and MoGraph effector for **Cinema 4D 2026**, based on HOT4D. This fork focuses on modern SDK support and preserving existing HOT4D scenes.
 
+![Hot4D ocean animation and settings in Cinema 4D](docs/hot4d-preview.gif)
+
+*Development preview recorded in Cinema 4D 2027.1.0.*
+
 **Status: experimental development build.** Tested on Windows x64 with Cinema 4D 2026.3.4. New Motion Squared objects currently use temporary development IDs; permanent Maxon-issued IDs are required before a production release.
 
 ## What it does
