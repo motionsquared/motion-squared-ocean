@@ -121,6 +121,22 @@ for framework in "${frameworks[@]}"; do
 done
 generate_sources "$plugin_root"
 
+# Apple Clang 16 rejects traditional Maxon calls that use a template disambiguator
+# without an explicit template argument list. Keep the SDK's architecture flags.
+"$python" - "$sdk_root/frameworks/settings/compiler.xcconfig" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+original = path.read_bytes()
+assignment = b"OTHER_CPLUSPLUSFLAGS = $(OTHER_CPLUSPLUSFLAGS_BASE)"
+if original.count(assignment) != 1:
+    raise SystemExit("Expected the Maxon C++ flags assignment in compiler.xcconfig")
+path.write_bytes(original.replace(
+    assignment, assignment + b" -Wno-missing-template-arg-list-after-template-kw"
+))
+PY
+
 # The generated project declares its framework target dependencies. Building it
 # directly lets Xcode use its current build system without old workspace settings.
 xcodebuild -project "$project" -target "$plugin_name" -configuration Release -sdk macosx \
