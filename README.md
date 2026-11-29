@@ -8,7 +8,9 @@ An open-source ocean deformer and MoGraph effector for **Cinema 4D on Windows an
 
 ## Download
 
-Choose one ZIP for your Cinema 4D version. Open the folder for your platform after extracting it.
+[**Download all Windows and macOS builds (ZIP)**](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.3/Hot4D-2026-Legacy-R21-to-2027-Win-Mac.zip) · [Bundle release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.3)
+
+The bundle contains all seven version ZIPs from R21/S22 through 2027. Extract it, then extract the ZIP for your Cinema 4D version and open the folder for your operating system. You can also download your version individually below.
 
 | Cinema 4D version | Platform builds | Download |
 | --- | --- | --- |
@@ -28,9 +30,11 @@ These are preview builds. The Windows binaries are unsigned. The macOS binaries 
 
 ### Verify your download
 
-Microsoft Defender Antivirus reported **no threats detected** on **29 November 2026** for all seven ZIPs and their 20 extracted plug-ins. The scan used engine `1.1.26100.4` and security intelligence `1.463.516.0`. Each ZIP includes its corresponding GPL source.
+Microsoft Defender Antivirus reported **no threats detected** on **29 November 2026** for the seven per-version ZIPs and their 20 extracted plug-ins. The scan used engine `1.1.26100.4` and security intelligence `1.463.516.0`. Each ZIP includes its corresponding GPL source.
 
-From your download folder, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-2027.zip` in Windows PowerShell or `shasum -a 256 Hot4D-C4D-2026-2027.zip` in macOS Terminal. Use the filename you downloaded and compare the result with its ZIP checksum below.
+From your download folder, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-2027.zip` in Windows PowerShell or `shasum -a 256 Hot4D-C4D-2026-2027.zip` in macOS Terminal. Use the filename you downloaded and compare the result with its SHA-256 checksum below.
+
+**Combined Win-Mac ZIP** `93851c59281dcd4bbbbb61c3c168d4ae8b6ec578fb2f3880c8aafbdfa9f3f0da`
 
 <details>
 <summary>SHA-256 checksums and Defender results</summary>
