@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Build Hot4D with a legacy Maxon SDK extracted on macOS.
+set -euo pipefail
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+[[ $# -ge 2 && $# -le 3 ]] || fail "Usage: $0 {R21|R23|R25|2023|2024|2025} SDK_ROOT [REPO_ROOT]"
+[[ "$(uname -s)" == Darwin ]] || fail 'Run this build on macOS with Xcode installed.'
+
+target=$1
+architectures=(x86_64 arm64)
+case "$target" in
+    R21) abi=21014; classic_api=21000; architectures=(x86_64) ;;
+    R23) abi=23004; classic_api=23000 ;;
+    R25) abi=25004; classic_api=25004 ;;
+    2023) abi=2022901; classic_api=2023000 ;;
+    2024) abi=2023904; classic_api=2024000 ;;
+    2025) abi=2025000; classic_api=2024900 ;;
+    *) fail "Unsupported Maxon SDK target: $target" ;;
+esac
+
+sdk_root="$(cd "$2" && pwd -P)"
+repo_root="$(cd "${3:-.}" && pwd -P)"
+python="$(command -v "${HOT4D_PYTHON:-python3}")" || fail 'Python 3 is required by the Maxon source processor.'
+jobs="${HOT4D_XCODE_JOBS:-2}"
+[[ "$jobs" =~ ^[1-9][0-9]*$ ]] || fail 'HOT4D_XCODE_JOBS must be a positive integer.'
+
+abi_header="$sdk_root/frameworks/core.framework/source/maxon/apibase.h"
+if [[ -f "$sdk_root/frameworks/core.framework/source/maxon/apibase_version.h" ]]; then
+    abi_header="$sdk_root/frameworks/core.framework/source/maxon/apibase_version.h"
+fi
+classic_header="$sdk_root/frameworks/cinema.framework/source/operatingsystem.h"
+project_tool="$sdk_root/tools/projecttool/kernel_app.app/Contents/MacOS/kernel_app"
+[[ -x "$project_tool" ]] || fail 'Extract the extended Maxon SDK on macOS, preserving executable permissions.'
+if ! grep -Eq "#define[[:space:]]+MAXON_API_ABI_VERSION[[:space:]]+$abi([[:space:]]|$)" "$abi_header" ||
+   ! grep -Eq "#define[[:space:]]+API_VERSION[[:space:]]+$classic_api([[:space:]]|$)" "$classic_header"; then
+    fail "Expected SDK for $target with Maxon ABI $abi and Classic API $classic_api."
+fi
+
+plugin_name=motion-squared-ocean
+plugin_root="$sdk_root/plugins/$plugin_name"
+project_dir="$plugin_root/project"
+[[ -d "$repo_root/source" && -d "$repo_root/res" &&
+   -f "$repo_root/project/projectdefinition.txt" &&
+   -f "$repo_root/project/framework_registration-projecttool.cpp" ]] || fail "Hot4D source tree missing at $repo_root."
+[[ ! -e "$plugin_root" && ! -L "$plugin_root" ]] || fail "Use a fresh SDK extraction without a staged $plugin_name project."
+
+mkdir -p "$project_dir"
+cp -R "$repo_root/source" "$repo_root/res" "$plugin_root/"
+cp "$repo_root/project/projectdefinition.txt" "$project_dir/"
+cp "$repo_root/project/framework_registration-projecttool.cpp" "$plugin_root/source/framework_registration.cpp"
+
+if (( abi < 2025000 )); then
+    # These source processors parse newer module attributes in inactive branches.
+    "$python" - "$plugin_root/source/OceanSimulation/OceanSimulation_decl.h" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_bytes()
+attribute = b', MAXON_IMPLEMENTATION_MODULE("net.motionsquared.ocean")'
+if source.count(attribute) != 2:
+    raise SystemExit("Expected two module attributes in the staged SDK declaration")
+path.write_bytes(source.replace(attribute, b""))
+PY
+fi
+
+(
+    cd "$sdk_root"
+    "$project_tool" "g_updateproject=$sdk_root"
+)
+
+project="$project_dir/$plugin_name.xcodeproj"
+[[ -f "$project/project.pbxproj" ]] || fail "Maxon Project Tool did not generate $project."
+
+# The generated Xcode phases invoke 'python'. Keep the shim in this SDK copy.
+mkdir "$project_dir/.hot4d-tools"
+ln -s "$python" "$project_dir/.hot4d-tools/python"
+export PATH="$project_dir/.hot4d-tools:$PATH"
+
+# The generated project declares its framework target dependencies. Building it
+# directly lets Xcode use its current build system without old workspace settings.
+xcodebuild -project "$project" -target "$plugin_name" -configuration Release -sdk macosx \
+    -jobs "$jobs" "ARCHS=${architectures[*]}" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+    COMPILER_INDEX_STORE_ENABLE=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
+
+binary="$plugin_root/$plugin_name.xlib"
+[[ -f "$binary" ]] || fail "Expected release plug-in at $binary."
+actual_archs="$(xcrun lipo -archs "$binary")"
+for architecture in "${architectures[@]}"; do
+    [[ " $actual_archs " == *" $architecture "* ]] || fail "Missing Mach-O architecture: $architecture."
+    symbols="$(xcrun nm -arch "$architecture" -gUj "$binary")"
+    grep -Fxq '_c4d_main' <<< "$symbols" || fail "Missing Cinema 4D entry point on $architecture."
+done
+xcrun otool -L "$binary"
+printf 'Built %s (%s)\n' "$binary" "$actual_archs"

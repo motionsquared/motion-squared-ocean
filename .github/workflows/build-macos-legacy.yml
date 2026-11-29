@@ -1,0 +1,114 @@
+name: Hot4D legacy macOS builds
+
+on:
+  push:
+    branches: [build/hot4d-macos]
+    paths:
+      - .github/workflows/build-macos-legacy.yml
+      - scripts/Build-macOS-ProjectTool.sh
+      - scripts/Package-macOS.sh
+      - project/**
+      - res/**
+      - source/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  legacy:
+    name: Cinema 4D ${{ matrix.version }} (${{ matrix.format }})
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: 'R21'
+            sdk: '21_022'
+            sha256: '6b2beb29d97157ab8e641458d8e16d89b009a1efcf9f65d17bb3bdedd9b6b468'
+            version: 'R21-S22'
+            description: 'R21.022 and S22.014 or later updates'
+            format: 'Intel'
+            archs: 'x86_64'
+          - target: 'R23'
+            sdk: '23_107'
+            sha256: '25a9105d1b597bacb1c187ea771d6acadfbf778f7c474474f6b69e46ccd1bafe'
+            version: 'R23-S24'
+            description: 'R23.110 Service Pack 1 and S24.037 or later S24 updates'
+            format: 'Universal'
+            archs: 'arm64 x86_64'
+          - target: 'R25'
+            sdk: '25_009'
+            sha256: '2c9eab15adeda5dd45d96ac0959c16baddf9f2ab79a79a3938bf3524e32a0060'
+            version: 'R25-S26'
+            description: 'R25.009 or later R25 updates and S26'
+            format: 'Universal'
+            archs: 'arm64 x86_64'
+          - target: '2023'
+            sdk: '2023_0_1'
+            sha256: '4aa11cc2c359898946de4af0f77a2522d7f5b3c9370845b9a1126147aa423e31'
+            version: '2023'
+            description: '2023.0.1 or later 2023 updates'
+            format: 'Universal'
+            archs: 'arm64 x86_64'
+          - target: '2024'
+            sdk: '2024_0_2'
+            sha256: '1a79ae5b41ac3a2bdb4208b36c39b748d347f352e2391cf9d6f767d90575e105'
+            version: '2024'
+            description: '2024.0.2 or later 2024 updates'
+            format: 'Universal'
+            archs: 'arm64 x86_64'
+          - target: '2025'
+            sdk: '2025_0_0'
+            sha256: '33bb182501da8fdac94f940fd4c73acc6bca6910547b110ede7348dbc304a7ff'
+            version: '2025'
+            description: '2025'
+            format: 'Universal'
+            archs: 'arm64 x86_64'
+
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      TARGET: ${{ matrix.target }}
+      SDK: ${{ matrix.sdk }}
+      SDK_SHA256: ${{ matrix.sha256 }}
+      INSTALL_VERSION: ${{ matrix.description }}
+      ARCHITECTURES: ${{ matrix.archs }}
+      ARTIFACT: Hot4D-C4D-${{ matrix.version }}-macOS-${{ matrix.format }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download and check the Maxon SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/c4d-sdk.zip" \
+            "https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_$SDK.zip"
+          printf '%s  %s\n' "$SDK_SHA256" "$RUNNER_TEMP/c4d-sdk.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/c4d-sdk.zip" "$RUNNER_TEMP/c4d-sdk"
+
+      - name: Generate the Xcode project and build
+        shell: bash
+        run: bash scripts/Build-macOS-ProjectTool.sh "$TARGET" "$RUNNER_TEMP/c4d-sdk" "$GITHUB_WORKSPACE"
+
+      - name: Package the plug-in and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder='Hot4D Legacy'
+          if [[ "$TARGET" == R25 ]]; then folder='Hot4D R25 Legacy'; fi
+          read -r -a architectures <<< "$ARCHITECTURES"
+          bash scripts/Package-macOS.sh \
+            "$RUNNER_TEMP/c4d-sdk/plugins/motion-squared-ocean/motion-squared-ocean.xlib" \
+            "$folder" "$INSTALL_VERSION" "dist/$ARTIFACT.zip" "${architectures[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: dist/${{ env.ARTIFACT }}.zip
+          if-no-files-found: error
