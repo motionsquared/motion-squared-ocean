@@ -68,13 +68,34 @@ path.write_bytes(source.replace(attribute, b""))
 PY
 fi
 
-(
-    cd "$sdk_root"
-    "$project_tool" "g_updateproject=$sdk_root"
-)
-
 project="$project_dir/$plugin_name.xcodeproj"
-[[ -f "$project/project.pbxproj" ]] || fail "Maxon Project Tool did not generate $project."
+project_log="$sdk_root/hot4d-projecttool.log"
+generate_project() {
+    (cd "$sdk_root" && "$project_tool" "g_updateproject=$sdk_root") > "$project_log" 2>&1
+}
+
+project_status=0
+generate_project || project_status=$?
+if (( project_status == 137 )) && [[ ! -s "$project/project.pbxproj" ]]; then
+    cat "$project_log"
+    # Recent macOS rejects some legacy signatures on the verified SDK tooling.
+    # Apply a local ad hoc signature to this temporary copy of the generator.
+    project_tool_app="$sdk_root/tools/projecttool/kernel_app.app"
+    codesign --display --verbose=2 "$project_tool_app" || true
+    codesign --force --deep --sign - "$project_tool_app"
+    project_status=0
+    generate_project || project_status=$?
+fi
+
+cat "$project_log"
+if (( project_status != 0 )); then
+    if (( project_status != 139 )) || [[ ! -s "$project/project.pbxproj" ]] ||
+       ! grep -Fq 'Project file generation finished' "$project_log"; then
+        fail "Maxon Project Tool exited with status $project_status before finishing."
+    fi
+    printf '%s\n' 'Maxon Project Tool exited after generating the Xcode project.'
+fi
+[[ -s "$project/project.pbxproj" ]] || fail "Maxon Project Tool did not generate $project."
 
 # The generated Xcode phases invoke 'python'. Keep the shim in this SDK copy.
 mkdir "$project_dir/.hot4d-tools"
