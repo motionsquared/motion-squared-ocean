@@ -34,7 +34,7 @@ Microsoft Defender Antivirus reported **no threats detected** on **29 November 2
 
 From your download folder, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-2027.zip` in Windows PowerShell or `shasum -a 256 Hot4D-C4D-2026-2027.zip` in macOS Terminal. Use the filename you downloaded and compare the result with its SHA-256 checksum below.
 
-**Combined Win-Mac ZIP** `93851c59281dcd4bbbbb61c3c168d4ae8b6ec578fb2f3880c8aafbdfa9f3f0da` · No threats detected
+**Combined Win-Mac ZIP** `93851c59281dcd4bbbbb61c3c168d4ae8b6ec578fb2f3880c8aafbdfa9f3f0da` · No threats detected · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/93851c59281dcd4bbbbb61c3c168d4ae8b6ec578fb2f3880c8aafbdfa9f3f0da/detection)
 
 <details>
 <summary>SHA-256 checksums and Defender results</summary>
