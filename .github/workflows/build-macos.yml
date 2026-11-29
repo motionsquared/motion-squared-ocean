@@ -1,0 +1,82 @@
+name: Hot4D macOS builds
+
+on:
+  push:
+    branches: [build/hot4d-macos]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  modern:
+    name: Cinema 4D 2026 and 2027 (Universal)
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      SDK_SHA256: c711ffa9c1b18ba262a9faa478ef124773b84f5c97527bfc5b28c427c10777f6
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download and check the Maxon SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          cmake --version
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/c4d-sdk.zip" \
+            https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_2026_0_0.zip
+          printf '%s  %s\n' "$SDK_SHA256" "$RUNNER_TEMP/c4d-sdk.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/c4d-sdk.zip" "$RUNNER_TEMP/c4d-sdk"
+
+      - name: Build the plug-in
+        shell: bash
+        run: bash scripts/Build-macOS.sh "$RUNNER_TEMP/c4d-sdk" "$RUNNER_TEMP/hot4d-build"
+
+      - name: Package the Universal binary and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/package"
+          plugin="$payload/Hot4D 2026 Legacy"
+          mkdir -p "$plugin" "$payload/corresponding-source" dist
+          binary="$plugin/motion-squared-ocean.xlib"
+          cp "$RUNNER_TEMP/hot4d-build/bin/Release/plugins/motion-squared-ocean/motion-squared-ocean.xlib" "$binary"
+          lipo -verify_arch arm64 x86_64 "$binary"
+          for arch in arm64 x86_64; do
+            nm -arch "$arch" -gU "$binary" | awk '$NF == "_c4d_main" { found=1 } END { exit !found }'
+          done
+          codesign --force --sign - "$binary"
+          codesign --verify --strict "$binary"
+          cp -R res "$plugin/res"
+          cp LICENSE.txt "$payload/LICENSE.txt"
+          git archive HEAD -- LICENSE.txt project res scripts/Build-macOS.sh source docs/THIRD-PARTY-NOTICES.md docs/legacy/README.txt |
+            tar -xf - -C "$payload/corresponding-source"
+          cat > "$payload/INSTALL.txt" <<'EOF'
+          Hot4D 2026 Legacy by M2
+          macOS Universal preview for Cinema 4D 2026 and 2027
+          Includes Apple Silicon (arm64) and Intel (x86_64) slices.
+
+          Quit Cinema 4D and copy the entire Hot4D 2026 Legacy folder into its
+          user plugins folder. Keep the .xlib file and res folder together.
+
+          This is an ad hoc-signed build preview. Developer ID signing,
+          notarization, and in-app validation are pending. New objects use
+          temporary plug-in IDs. Use copies of working scenes for testing.
+          EOF
+          artifact=dist/Hot4D-C4D-2026-2027-macOS-Universal.zip
+          ditto -c -k "$payload" "$artifact"
+          unzip -t "$artifact"
+          shasum -a 256 "$artifact"
+
+      - name: Upload the macOS preview ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hot4D-C4D-2026-2027-macOS-Universal
+          path: dist/Hot4D-C4D-2026-2027-macOS-Universal.zip
+          if-no-files-found: error
