@@ -5,6 +5,7 @@ on:
     branches: [build/hot4d-macos]
     paths:
       - scripts/Build-macOS.sh
+      - scripts/Package-macOS.sh
       - project/**
       - res/**
       - source/**
@@ -46,38 +47,10 @@ jobs:
       - name: Package the Universal binary and source
         shell: bash
         run: |
-          set -euo pipefail
-          payload="$RUNNER_TEMP/package"
-          plugin="$payload/Hot4D 2026 Legacy"
-          mkdir -p "$plugin" "$payload/corresponding-source" dist
-          binary="$plugin/motion-squared-ocean.xlib"
-          cp "$RUNNER_TEMP/hot4d-build/bin/Release/plugins/motion-squared-ocean/motion-squared-ocean.xlib" "$binary"
-          lipo -verify_arch arm64 x86_64 "$binary"
-          for arch in arm64 x86_64; do
-            nm -arch "$arch" -gU "$binary" | awk '$NF == "_c4d_main" { found=1 } END { exit !found }'
-          done
-          codesign --force --sign - "$binary"
-          codesign --verify --strict "$binary"
-          cp -R res "$plugin/res"
-          cp LICENSE.txt "$payload/LICENSE.txt"
-          git archive HEAD -- LICENSE.txt project res scripts/Build-macOS.sh source docs/THIRD-PARTY-NOTICES.md docs/legacy/README.txt |
-            tar -xf - -C "$payload/corresponding-source"
-          cat > "$payload/INSTALL.txt" <<'EOF'
-          Hot4D 2026 Legacy by M2
-          macOS Universal preview for Cinema 4D 2026 and 2027
-          Includes Apple Silicon (arm64) and Intel (x86_64) slices.
-
-          Quit Cinema 4D and copy the entire Hot4D 2026 Legacy folder into its
-          user plugins folder. Keep the .xlib file and res folder together.
-
-          This is an ad hoc-signed build preview. Developer ID signing,
-          notarization, and in-app validation are pending. New objects use
-          temporary plug-in IDs. Use copies of working scenes for testing.
-          EOF
-          artifact=dist/Hot4D-C4D-2026-2027-macOS-Universal.zip
-          ditto -c -k "$payload" "$artifact"
-          unzip -t "$artifact"
-          shasum -a 256 "$artifact"
+          bash scripts/Package-macOS.sh \
+            "$RUNNER_TEMP/hot4d-build/bin/Release/plugins/motion-squared-ocean/motion-squared-ocean.xlib" \
+            'Hot4D 2026 Legacy' '2026 and 2027' \
+            dist/Hot4D-C4D-2026-2027-macOS-Universal.zip arm64 x86_64
 
       - name: Upload the macOS preview ZIP
         uses: actions/upload-artifact@v4

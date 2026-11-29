@@ -21,7 +21,8 @@ binary="$plugin/motion-squared-ocean.xlib"
 
 mkdir -p "$plugin" "$payload/corresponding-source"
 cp "$input_binary" "$binary"
-lipo -verify_arch "$@" "$binary"
+lipo "$binary" -verify_arch "$@"
+lipo -archs "$binary"
 for arch in "$@"; do
   nm -arch "$arch" -gU "$binary" | awk '$NF == "_c4d_main" { found=1 } END { exit !found }'
 done

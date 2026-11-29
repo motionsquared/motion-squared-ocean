@@ -26,5 +26,5 @@ cmake --preset macos_universal_xcode -S "$sdk_root" -B "$build_dir" \
   "-DMAXON_SDK_CUSTOM_PATHS_FILE=$custom_paths" \
   "-DPython3_EXECUTABLE=$(command -v python3)" \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
-cmake --build "$build_dir" --config Release --target motion-squared-ocean --parallel 2 -- \
+cmake --build "$build_dir" --config Release --target motion-squared-ocean --parallel 3 -- \
   ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO
