@@ -24,7 +24,6 @@ namespace OceanSimulation
 
 			MAXON_SCOPE
 			{
-				// test simulation
 				iferr (OceanSimulation::OceanRef simpleOceanRef = OceanSimulation::Ocean().Create())
 				{
 					self.AddResult("Create the ocean object"_s, err);
@@ -64,7 +63,6 @@ namespace OceanSimulation
 
 			MAXON_SCOPE
 			{
-				// speed test simulation
 				maxon::TimeValue   t = maxon::TimeValue::GetTime();
 
 				ifnoerr (OceanSimulation::OceanRef simpleOceanRef = OceanSimulation::Ocean().Create())

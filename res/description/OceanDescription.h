@@ -35,7 +35,6 @@ enum
 	OD_ACTIVE_DEFORM,
 	OD_CREATE_FOAM_TAGS,
 
-	// for the cycle, create power of 2
 	OD_RESO_4 =4,
 	OD_RESO_5 =5,
 	OD_RESO_6 =6,
@@ -48,7 +47,6 @@ enum
 	OD_RESO_13 = 13,
 	OD_RESO_14 = 14,
 
-	// UI only. Never insert into the historical parameter sequence.
 	OD_BRAND_BANNER = 20000,
 	OD_BRAND_BANNER_ROW
 };

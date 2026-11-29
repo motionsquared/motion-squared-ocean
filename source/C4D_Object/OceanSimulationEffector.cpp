@@ -35,7 +35,6 @@ Bool OceanSimulationEffector::GetDEnabling(const GeListNode* node, const DescID&
 {
 	if (id[0].id == OD_CURRENTTIME)
 	{
-		// current Time have to be disable if auto anim is on
 		GeData data;
 		ReadOceanParameter(*node, OD_AUTO_ANIM_TIME, data);
 		return !data.GetBool();
@@ -45,12 +44,6 @@ Bool OceanSimulationEffector::GetDEnabling(const GeListNode* node, const DescID&
 
 }
 
-// Int32 	OceanSimulationEffector::GetEffectorFlags()
-// {
-//
-//	// don't work as i want =)
-//	return  EFFECTORFLAGS_TIMEDEPENDENT;
-// }
 
 #if MAXON_API_ABI_VERSION < 2023904
 Bool OceanSimulationEffector::AddToExecution(BaseObject* op, PriorityList* list)
@@ -277,8 +270,7 @@ maxon::Result<void> OceanSimulationEffector::EvaluatePoint(const BaseObject* op,
 	maxon::Float jMinus;
 	oceanSimulationRef_.EvaluatePoint(interType, p, displacement, normal, jMinus) iferr_return;
 	if (!CompareFloatTolerant(waveHeight, 0.0))
-		displacement /= waveHeight; // scale down the result by the wavelegnth so the result should be beetween -1 and 1
-	// jMinus /= waveHeight;
+		displacement /= waveHeight;
 	return  maxon::OK;
 }
 
@@ -298,7 +290,6 @@ void OceanSimulationEffector::CalcPointValue(const BaseObject* op, const BaseObj
 	EvaluatePoint(op, globalpos, disp) iferr_return;
 
 #if MAXON_API_ABI_VERSION < 2023904
-	// The R25 NoiseEffector SDK example exposes this array as EffectorStrengths.
 	auto& strengths = *reinterpret_cast<EffectorStrengths*>(data->strengths);
 #else
 	auto& strengths = mdata._strengthValues;

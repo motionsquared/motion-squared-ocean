@@ -23,13 +23,11 @@ class OceanSimulationDeformer : public ObjectData
 	INSTANCEOF(OceanSimulationDeformer, ObjectData);
 
 private:
-	// This is where all the wave action takes place
-	mutable maxon::Float				currentTime_ = 0.0; ///< store the current time of the animation used in check dirty
-	mutable OceanSimulation::OceanRef	oceanSimulationRef_; ///< ocean reference
+	mutable maxon::Float				currentTime_ = 0.0;
+	mutable OceanSimulation::OceanRef	oceanSimulationRef_;
 
-	// manage falloff
-	mutable C4D_Falloff*			falloff_ = nullptr; ///< the falloff object to be compatible with fields.
-	maxon::Int32				falloffDirtyCheck_ = 0; ///< store the checkdirty to see if the fields have changed.
+	mutable C4D_Falloff*			falloff_ = nullptr;
+	maxon::Int32				falloffDirtyCheck_ = 0;
 
 	maxon::Float				MapRange(maxon::Float value, const maxon::Float min_input, const maxon::Float max_input, const maxon::Float min_output, const maxon::Float max_output) const;
 	Bool						EnsureFalloff(BaseObject* op) const;
@@ -41,7 +39,6 @@ public:
 		C4D_Falloff::Free(falloff_);
 	}
 
-// Cinema 4D 2024 introduced const callbacks and clone-aware initialization.
 #if MAXON_API_ABI_VERSION < 2023904
 	virtual Bool Init(GeListNode* node) override;
 	virtual Int32 GetHandleCount(BaseObject* op) override;

@@ -1,7 +1,6 @@
 #include "main.h"
 #include "c4d_customguidata.h"
 #include "customgui_base.h"
-#include "maxon/utilities/apibasemath.h"
 
 #include <algorithm>
 
@@ -48,11 +47,10 @@ public:
             const Int32 imageWidth = _background->GetBw();
             const Int32 imageHeight = _background->GetBh();
             const Float scale = std::max(Float(width) / imageWidth, Float(height) / imageHeight);
-            const Int32 cropWidth = maxon::ClampValue(Int32(width / scale), 1, imageWidth);
-            const Int32 cropHeight = maxon::ClampValue(Int32(height / scale), 1, imageHeight);
+            const Int32 cropWidth = std::clamp(Int32(width / scale), 1, imageWidth);
+            const Int32 cropHeight = std::clamp(Int32(height / scale), 1, imageHeight);
             const Int32 cropLeft = (imageWidth - cropWidth) / 2;
-            // Keep the visor and horizon in the crop as the panel widens.
-            const Int32 cropTop = maxon::ClampValue(Int32(imageHeight * 0.42) - cropHeight / 2, 0, imageHeight - cropHeight);
+            const Int32 cropTop = std::clamp(Int32(imageHeight * 0.42) - cropHeight / 2, 0, imageHeight - cropHeight);
             DrawBitmap(_background, 0, 0, width, height, cropLeft, cropTop, cropWidth, cropHeight, BMP_NORMALSCALED);
         }
 

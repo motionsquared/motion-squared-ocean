@@ -56,17 +56,16 @@ maxon::Float OceanSimulationDeformer::MapRange(maxon::Float value, const maxon::
 {
 	Float inrange = max_input - min_input;
 
-	// Guard against degenerate source ranges before normalizing.
 	if (CompareFloatTolerant(inrange, 0.0))
 		value = 0.0;
 	else
-		value = (value - min_input) / inrange;    // Map input range to [0.0 ... 1.0]
+		value = (value - min_input) / inrange;
 
 	if (value > max_output)
 		return max_output;
 	if (value < min_output)
 		return min_output;
-	return  min_output + (max_output - min_output) * value; // Map to output range and return result
+	return  min_output + (max_output - min_output) * value;
 
 }
 
@@ -209,7 +208,6 @@ Bool OceanSimulationDeformer::Init(GeListNode* node, Bool isCloneInit)
 		return false;
 	};
 
-	// init the object with some variables in its basecontainer.
 
 	BaseObject		*op = (BaseObject*)node;
 	if (!op)
@@ -234,7 +232,7 @@ Bool OceanSimulationDeformer::Init(GeListNode* node, Bool isCloneInit)
 		op->SetParameter(CreateDescID(OD_TIMELOOP), GeData(90), DESCFLAGS_SET::NONE);
 		op->SetParameter(CreateDescID(OD_TIMESCALE), GeData(0.5), DESCFLAGS_SET::NONE);
 		op->SetParameter(CreateDescID(OD_AUTO_ANIM_TIME), GeData(true), DESCFLAGS_SET::NONE);
-		op->SetParameter(CreateDescID(OD_PRE_RUN_FOAM), GeData(false), DESCFLAGS_SET::NONE);  // should be false by default
+		op->SetParameter(CreateDescID(OD_PRE_RUN_FOAM), GeData(false), DESCFLAGS_SET::NONE);
 		op->SetParameter(CreateDescID(OD_DO_CATMU_INTER), GeData(false), DESCFLAGS_SET::NONE);
 		op->SetParameter(CreateDescID(OD_DO_JACOBIAN), GeData(false), DESCFLAGS_SET::NONE);
 		op->SetParameter(CreateDescID(OD_DO_CHOPYNESS), GeData(true), DESCFLAGS_SET::NONE);
@@ -265,8 +263,6 @@ Bool OceanSimulationDeformer::GetDDescription(const GeListNode* node, Descriptio
 	if (!description->LoadDescription(op->GetType()))
 		return false;
 
-	//---------------------------------
-	// Add the falloff interface
 	if (falloff_)
 	{
 #if MAXON_API_ABI_VERSION < 2023904
@@ -444,7 +440,6 @@ void OceanSimulationDeformer::CheckDirty(BaseObject* op, const BaseDocument* doc
 	if (!falloff_)
 		EnsureFalloff(op);
 
-	// fields
 	if (falloff_)
 	{
 #if MAXON_API_ABI_VERSION < 2023904
@@ -459,7 +454,6 @@ void OceanSimulationDeformer::CheckDirty(BaseObject* op, const BaseDocument* doc
 		}
 	}
 
-	// auto time
 	maxon::Bool						doAutoTime;
 	GeData							data;
 
@@ -504,9 +498,6 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 	VertexColorTag					*jacobmaptag = nullptr;
 	VertexColorTag					*foammaptag = nullptr;
 
-	/*maxon::Float32                  *jacobpoint = nullptr;
-	maxon::Float32                  *foampoint = nullptr;
-*/
 
 	VertexColorHandle                  jacobpoint = nullptr;
 	VertexColorHandle                  foampoint = nullptr;
@@ -575,7 +566,6 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 	if (doAutoTime) currentTime_ = doc->GetTime().GetFrame(doc->GetFps());
 	if (!doAutoTime)
 	{
-		// currentTime is set in checkDirty
 		mod->GetParameter(CreateDescID(OD_CURRENTTIME), data, DESCFLAGS_GET::NONE);
 		const_cast<OceanSimulationDeformer*>(this)->currentTime_ = data.GetFloat();
 	}
@@ -590,17 +580,15 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 	doChopyness = data.GetBool();
 
 	mod->GetParameter(CreateDescID(OD_DO_NORMALS), data, DESCFLAGS_GET::NONE);
-	doNormals = data.GetBool() && !doChopyness; // why choppyness ???  normals are not used !!
+	doNormals = data.GetBool() && !doChopyness;
 
 	mod->GetParameter(CreateDescID(OD_PRE_RUN_FOAM), data, DESCFLAGS_GET::NONE);
 	preRunFoam = data.GetBool();
 
 	mod->GetParameter(CreateDescID(OD_JACOBMAP), data, DESCFLAGS_GET::NONE);
-	//jacobmaptag = (VertexMapTag*)data.GetLink(doc, Tvertexmap);
 	jacobmaptag = (VertexColorTag*)data.GetLink(doc, Tvertexcolor);
 
 	mod->GetParameter(CreateDescID(OD_FOAMMAP), data, DESCFLAGS_GET::NONE);
-	//foammaptag = (VertexMapTag*)data.GetLink(doc, Tvertexmap);
 	foammaptag = (VertexColorTag*)data.GetLink(doc, Tvertexcolor);
 
 	mod->GetParameter(CreateDescID(OD_PSEL_PARTICLES), data, DESCFLAGS_GET::NONE);
@@ -763,29 +751,24 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 
 			if (weight)
 				jMinusValue *= IsFiniteScalar(weight[i]) ? weight[i] : 0.0;
-			// jminusValue is stored in the array
-			// if (jacobmaptag && jacobpoint)
-			//	jacobpoint[i] = maxon::SafeConvert<maxon::Float32>(jminusvalue);
 
 			if (jMinusValue > pselThres)
 				storeSelection[i] = true;
 
 			storeJminus[i] = jMinusValue;
 		}
-		else if (jacobmaptag && jacobpoint) // tag are present but not the option,  reset the value
+		else if (jacobmaptag && jacobpoint)
 		{
-			//jacobmaptag->Set(jacobpoint, jacobpoint[i] = 0.0;
 			jacobmaptag->Set(jacobpoint, nullptr, nullptr, i, maxon::ColorA32(0.0));
 
 		}
 		if (doDeform)
-			padr[i] = p; // finally update the point
+			padr[i] = p;
 	};
 	maxon::ParallelFor::Dynamic(0, pcnt, updatePoints);
 
 	if (jacobmaptag && jacobpoint && doJacobian)
 	{
-		// get the range of jminus value to set the map in the range of 0-1
 		for (auto &jvalue : storeJminus)
 		{
 			if (jvalue > newMax)
@@ -817,18 +800,12 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 
 		if (preRunFoam && doAutoTime && currentTime_ == 0.0)
 		{
-			// run simulation for xx frame and get the jminus vertex map from here.
-			// only available in autoTime mode and frame 0.0  (or time offset if implemented)
-			// magic number 15 should be change to a UI variable
-			// calculate 15 frame before
 			maxon::BaseArray<maxon::Float32> foamAtFrameZero;
 			foamAtFrameZero.Resize(pcnt) iferr_return;
 			for (Int32 i = 0; i < pcnt; ++i) foamAtFrameZero[i] = 0.0f;
 
-			// clear the vertex map
 			auto clearFoamTag = [&foammaptag, &foampoint ](maxon::Int32 i)
 			{
-				//foampoint[i] = 0.0;
 				foammaptag->Set(foampoint, nullptr, nullptr, i, maxon::ColorA32(0.0));
 			};
 
@@ -836,7 +813,6 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 
 			for (maxon::Int32 j = -90 ; j <= 0 ; j++)
 			{
-				// animate the ocean
 				oceanSimulationRef_.Animate(j, timeLoop, timeScale, oceanDepth, chopAmount, true, doChopyness, doJacobian, doNormals) iferr_return;
 
 				auto getJminus = [this, &padr, &interType, &weight, &storeJminus](maxon::Int32 i)
@@ -884,7 +860,7 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 				};
 				maxon::ParallelFor::Dynamic(0, pcnt, updateFoam);
 
-			} // end for foam before
+			}
 
 			auto updateFoamTag = [&foammaptag, &foampoint, &foamAtFrameZero](maxon::Int32 i)
 			{
@@ -898,12 +874,10 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 		else
 		{
 
-			// calculate normal foam
 			auto updateTag = [&jacobmaptag, &foammaptag, &foampoint, &jacobpoint, &jacobThres, &foamThres, this](maxon::Int32 i) {
 
 					if (jacobmaptag->Get(jacobpoint, nullptr, nullptr, i).r > jacobThres)
 					{
-						//foampoint[i] += maxon::SafeConvert<maxon::Float32>((MapRange(jacobpoint[i], jacobThres, 1, 0, 1) - foamThres));
 						maxon::ColorA32 color = foammaptag->Get(foampoint, nullptr, nullptr, i);
 						color += maxon::ColorA32(maxon::SafeConvert<maxon::Float32>((MapRange(jacobmaptag->Get(jacobpoint, nullptr, nullptr, i).r , jacobThres, 1.0, 0.0, 1.0) - foamThres)));
 						foammaptag->Set(foampoint, nullptr, nullptr, i, color);
@@ -914,13 +888,11 @@ Bool OceanSimulationDeformer::ModifyObject(const BaseObject* mod, const BaseDocu
 						color -= maxon::ColorA32(maxon::SafeConvert<maxon::Float32>(foamThres));
 
 						foammaptag->Set(foampoint, nullptr, nullptr, i, color);
-						//foampoint[i] -= maxon::SafeConvert<maxon::Float32>(foamThres);
 
 					}
 						maxon::ColorA32 color = foammaptag->Get(foampoint, nullptr, nullptr, i);
 
 						foammaptag->Set(foampoint, nullptr, nullptr, i, color.Clamp01());
-						//foampoint[i] = maxon::Clamp01(foampoint[i]);
 
 			};
 			maxon::ParallelFor::Dynamic(0, pcnt, updateTag);

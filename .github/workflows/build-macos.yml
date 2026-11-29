@@ -4,6 +4,7 @@ on:
   push:
     branches: [build/hot4d-macos]
     paths:
+      - .github/workflows/build-macos.yml
       - scripts/Build-macOS.sh
       - scripts/Package-macOS.sh
       - project/**
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   modern:
-    name: Cinema 4D 2026 and 2027 (Universal)
+    name: Cinema 4D 2026 and 2027 (Intel and Universal)
     runs-on: macos-15
     timeout-minutes: 35
     env:
@@ -44,17 +45,20 @@ jobs:
         shell: bash
         run: bash scripts/Build-macOS.sh "$RUNNER_TEMP/c4d-sdk" "$RUNNER_TEMP/hot4d-build"
 
-      - name: Package the Universal binary and source
+      - name: Package the Intel and Universal binaries and source
         shell: bash
         run: |
-          bash scripts/Package-macOS.sh \
-            "$RUNNER_TEMP/hot4d-build/bin/Release/plugins/motion-squared-ocean/motion-squared-ocean.xlib" \
-            'Hot4D 2026 Legacy' '2026 and 2027' \
+          set -euo pipefail
+          binary="$RUNNER_TEMP/hot4d-build/bin/Release/plugins/motion-squared-ocean/motion-squared-ocean.xlib"
+          intel="$RUNNER_TEMP/hot4d-intel.xlib"
+          lipo "$binary" -thin x86_64 -output "$intel"
+          bash scripts/Package-macOS.sh "$binary" 'Hot4D 2026 Legacy' '2026 and 2027' \
             dist/Hot4D-C4D-2026-2027-macOS-Universal.zip arm64 x86_64
+          bash scripts/Package-macOS.sh "$intel" 'Hot4D 2026 Legacy' '2026 and 2027' \
+            dist/Hot4D-C4D-2026-2027-macOS-Intel.zip x86_64
 
-      - name: Upload the macOS preview ZIP
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: Hot4D-C4D-2026-2027-macOS-Universal
-          path: dist/Hot4D-C4D-2026-2027-macOS-Universal.zip
+          name: Hot4D-C4D-2026-2027-macOS
+          path: dist/Hot4D-C4D-2026-2027-macOS-*.zip
           if-no-files-found: error

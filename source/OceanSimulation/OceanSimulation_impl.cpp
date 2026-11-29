@@ -22,9 +22,6 @@ namespace OceanSimulation
 {
 	const maxon::Float gravity = 9.81;
 
-	//----------------------------------------------------------------------------------------
-	/// return a random with gaussian distribution
-	//----------------------------------------------------------------------------------------
 	static maxon::Float RandomGaussian(maxon::LinearCongruentialRandom<maxon::Float32>& random)
 	{
 		maxon::Float x, y, lengthsqr;
@@ -36,31 +33,14 @@ namespace OceanSimulation
 		} while (lengthsqr >= 1.0 || lengthsqr == 0.0);
 
 		return x * maxon::Sqrt(-2.0_f * maxon::Log2(lengthsqr) / lengthsqr); // ILM
-		//return y * maxon::Sqrt(-2.0_f * maxon::Ln(lengthsqr) / lengthsqr) * 0.18_f; // maxon random G11
 	}
 
-	//----------------------------------------------------------------------------------------
-	/// calculate a linear interpolation beetween two values
-	/// @param[in]  a  : the first value
-	/// @param[in]  b  : the second value
-	/// @param[in]  f  : the weight of the interpolation
-	/// @return the interpolated value
-	//----------------------------------------------------------------------------------------
 	template<typename T>
 	static inline T const LinearInterpolation(const T a, const T b, const T f)
 	{
 		return a + (b - a)*f;
 	}
 
-	//----------------------------------------------------------------------------------------
-	/// calculate a catmull Rom interpolation
-	/// @param[in]  p0  : the first value
-	/// @param[in]  p1  : the second value
-	/// @param[in]  p2  : the third value
-	/// @param[in]  p3  : the fourth value
-	/// @param[in]  f  : the  balance value
-	/// @return the interpolated value
-	//----------------------------------------------------------------------------------------
 	template<typename T>
 	static inline T CatmullRomInterpolation(T p0, T p1, T p2, T p3, T f)
 	{
@@ -125,7 +105,7 @@ namespace OceanSimulation
 					maxon::Complex<maxon::Float> rc(RandomGaussian(randNumber), RandomGaussian(randNumber));
 
 					h0_(i, j) = rc * (maxon::Sqrt(Phillips(k)) * maxon::SQRT2_INV);
-					h0_minus_(i, j) = rc * (maxon::Sqrt(Phillips(-k)) * maxon::SQRT2_INV);  // no /2.0 but * by 1 / maxon::Sqrt(2.0)
+					h0_minus_(i, j) = rc * (maxon::Sqrt(Phillips(-k)) * maxon::SQRT2_INV);
 				}
 			}
 
@@ -167,9 +147,7 @@ namespace OceanSimulation
 				return err;
 			};
 
-			// for now ParallelFor is faster for a resolution at 128, after that, ParallelImage is faster.
 
-			// for other functions like eval_UV() or Omega()
 			Omega0_ = (loopPeriod > 0 && timeScale != 0.0) ? maxon::PI2 / (loopPeriod*timeScale) : 0.0;
 			oceanDepth_ = oceanDepth;
 			doDisp_ = doDisp;
@@ -177,22 +155,8 @@ namespace OceanSimulation
 			doChop_ = doChop;
 			doJacob_ = doJacob;
 
-			/*auto prepareDisp = [&currentTime, &timeScale, this](maxon::Int32 l)
-			{
-				maxon::Int32 i = l / M_;
-				maxon::Int32 j = maxon::Mod(l, M_);
-				maxon::Float omega = Omega(km_(i, j));
-				maxon::Complex<maxon::Float> complexOmega;
-				maxon::Complex<maxon::Float> complexMinusOmega;
-				complexOmega.SetExp(omega * currentTime * timeScale);
-				complexMinusOmega.SetExp(-omega * currentTime * timeScale);
 
-				htilda_(i, j) = h0_(i, j)						* complexOmega +
-					h0_minus_(i, j).GetConjugate()	* complexMinusOmega;
 
-				fftin_(i, j) = htilda_(i, j)  * scaleNorm_;
-			};
-			maxon::ParallelFor::Dynamic(0, M_ * N_, prepareDisp);*/
 
 			maxon::Int titleSize = maxon::Max<maxon::Int>(1, M_ / 8);
 
@@ -211,7 +175,6 @@ namespace OceanSimulation
 			};
 			maxon::ParallelImage::Process(M_, N_, titleSize, prepareDisp);
 
-			// prepare the fft Transform reference.
 			const maxon::FFTRef KissFFT = maxon::FFTClasses::Kiss().Create() iferr_return;
 			const maxon::FFT_SUPPORT options = KissFFT.GetSupportOptions();
 			if (!(options & maxon::FFT_SUPPORT::TRANSFORM_2D))
@@ -234,14 +197,6 @@ namespace OceanSimulation
 
 			if (doChop_)
 			{
-				//auto prepareChopX = [this, &chopAmount](maxon::Int32 l)
-				//{
-				//	maxon::Int32 i = l / M_;
-				//	maxon::Int32 j = maxon::Mod(l, M_);
-				//	fftin_(i, j) = chopAmount * -scaleNorm_ * maxon::Complex<maxon::Float>(0, -1) * htilda_(i, j) *
-				//		(km_(i, j) == 0.0 ? maxon::Complex<maxon::Float>(0, 0) : kv_(i, j).x / km_(i, j));
-				//};
-				//maxon::ParallelFor::Dynamic(0, M_ * N_, prepareChopX);
 
 				auto prepareChopX = [this, &chopAmount](maxon::Int i, maxon::Int j)
 				{
@@ -252,14 +207,6 @@ namespace OceanSimulation
 
 				KissFFT.Transform2D(fftin_, dispX_, fft_flags_) iferr_return;
 
-				//auto prepareChopZ = [this, &chopAmount](maxon::Int32 l)
-				//{
-				//	maxon::Int32 i = l / M_;
-				//	maxon::Int32 j = maxon::Mod(l, M_);
-				//	fftin_(i, j) = chopAmount * -scaleNorm_ * maxon::Complex<maxon::Float>(0, -1) * htilda_(i, j) *
-				//		(km_(i, j) == 0.0 ? maxon::Complex<maxon::Float>(0, 0) : kv_(i, j).y / km_(i, j));
-				//};
-				//maxon::ParallelFor::Dynamic(0, M_ * N_, prepareChopZ);
 
 				auto prepareChopZ = [this, &chopAmount](maxon::Int i, maxon::Int j)
 				{
@@ -278,19 +225,10 @@ namespace OceanSimulation
 					dispZ_(i, j) *= sign[(i + j) & 1];
 				};
 				maxon::ParallelFor::Dynamic(0, M_ * N_, inverSign);
-			} // end do chop
+			}
 
 			if (doJacob_)
 			{
-				// jxx
-				//auto prepareJXX = [this, &chopAmount](maxon::Int32 l)
-				//{
-				//	maxon::Int32 i = l / M_;
-				//	maxon::Int32 j = maxon::Mod(l, M_);
-				//	fftin_(i, j) = chopAmount * -scaleNorm_ * htilda_(i, j) *
-				//		(km_(i, j) == 0.0 ? maxon::Complex<maxon::Float>(0, 0) : kv_(i, j).x * kv_(i, j).x / km_(i, j));
-				//};
-				//maxon::ParallelFor::Dynamic(0, M_ * N_, prepareJXX);
 				auto prepareJXX = [this, &chopAmount](maxon::Int i, maxon::Int j)
 				{
 
@@ -301,15 +239,6 @@ namespace OceanSimulation
 
 				KissFFT.Transform2D(fftin_, jxx_, fft_flags_) iferr_return;
 
-				// jzz
-				//auto prepareJZZ = [this, &chopAmount](maxon::Int32 l)
-				//{
-				//	maxon::Int32 i = l / M_;
-				//	maxon::Int32 j = maxon::Mod(l, M_);
-				//	fftin_(i, j) = chopAmount * -scaleNorm_ * htilda_(i, j) *
-				//		(km_(i, j) == 0.0 ? maxon::Complex<maxon::Float>(0, 0) : kv_(i, j).y * kv_(i, j).y / km_(i, j));
-				//};
-				//maxon::ParallelFor::Dynamic(0, M_ * N_, prepareJZZ);
 				auto prepareJZZ = [this, &chopAmount](maxon::Int i, maxon::Int j)
 				{
 					fftin_(i, j) = chopAmount * -scaleNorm_ * htilda_(i, j) *
@@ -318,15 +247,6 @@ namespace OceanSimulation
 				maxon::ParallelImage::Process(M_, N_, titleSize, prepareJZZ);
 				KissFFT.Transform2D(fftin_, jzz_, fft_flags_) iferr_return;
 
-				// jxz
-				//auto prepareJXZ = [this, &chopAmount](maxon::Int32 l)
-				//{
-				//	maxon::Int32 i = l / M_;
-				//	maxon::Int32 j = maxon::Mod(l, M_);
-				//	fftin_(i, j) = chopAmount * -scaleNorm_ * htilda_(i, j) *
-				//		(km_(i, j) == 0.0 ? maxon::Complex<maxon::Float>(0, 0) : kv_(i, j).x * kv_(i, j).y / km_(i, j));
-				//};
-				//maxon::ParallelFor::Dynamic(0, M_ * N_, prepareJXZ);
 				auto prepareJXZ = [this, &chopAmount](maxon::Int i, maxon::Int j)
 				{
 					fftin_(i, j) = chopAmount * -scaleNorm_ * htilda_(i, j) *
@@ -339,39 +259,28 @@ namespace OceanSimulation
 				{
 					maxon::Int32 i = l / M_;
 					maxon::Int32 j = maxon::Mod(l, M_);
-					jxx_(i, j) *= sign[(i + j) & 1];// +1.0; bugg
-					jzz_(i, j) *= sign[(i + j) & 1];// +1.0;
+					jxx_(i, j) *= sign[(i + j) & 1];
+					jzz_(i, j) *= sign[(i + j) & 1];
 					jxz_(i, j) *= sign[(i + j) & 1];
 				};
 				maxon::ParallelFor::Dynamic(0, M_ * N_, inverSign);
 
-				// calcultate jminus for each point
 				auto calculateJminus = [this](maxon::Int32 l)
 				{
 					maxon::Int32 i = l / M_;
 					maxon::Int32 j = maxon::Mod(l, M_);
 
 					maxon::Float a, b;
-					// maxon::Float qplus, qminus;
 					a = jxx_(i, j) + jzz_(i, j);
-					b = maxon::Sqrt((jxx_(i, j) - jzz_(i, j))*(jxx_(i, j) - jzz_(i, j)) + 4.0 * jxz_(i, j) * jxz_(i, j));  // (equation 32)
+					b = maxon::Sqrt((jxx_(i, j) - jzz_(i, j))*(jxx_(i, j) - jzz_(i, j)) + 4.0 * jxz_(i, j) * jxz_(i, j));
 
 					jMinus_(i, j) = 0.5*(a - b);
 				};
 				maxon::ParallelFor::Dynamic(0, M_ * N_, calculateJminus);
 
-				//auto calculateJminus = [this](maxon::Int i, maxon::Int j)
-				//{
-				//	maxon::Float a, b;
-				//	// maxon::Float qplus, qminus;
-				//	a = jxx_(i, j) + jzz_(i, j);
-				//	b = maxon::Sqrt((jxx_(i, j) - jzz_(i, j))*(jxx_(i, j) - jzz_(i, j)) + 4.0 * jxz_(i, j) * jxz_(i, j));  // (equation 32)
 
-				//	jMinus_(i, j) = 0.5*(a - b);
-				//};
-				//maxon::ParallelImage::Process(M_, N_, titleSize, calculateJminus);
 
-			} // end do jacob
+			}
 
 			lastFrameCompute_ = currentTime;
 			return maxon::OK;
@@ -396,7 +305,6 @@ namespace OceanSimulation
 			maxon::Int32 ia, i2, ja, j2;
 			maxon::Float frac_x, frac_z;
 
-			// first wrap the texture so 0 <= (u,v) < 1
 			uv.x = maxon::FMod(uv.x, 1.0);
 			uv.y = maxon::FMod(uv.y, 1.0);
 
@@ -408,8 +316,8 @@ namespace OceanSimulation
 			maxon::Float uu = uv.x * M_;
 			maxon::Float vv = uv.y * N_;
 
-			i0 = maxon::SafeConvert<maxon::Int32>(maxon::Floor(uu)); // SAFEINT32(maxon::Floor(uu));
-			j0 = maxon::SafeConvert<maxon::Int32>(maxon::Floor(vv)); // SAFEINT32(maxon::Floor(vv));
+			i0 = maxon::SafeConvert<maxon::Int32>(maxon::Floor(uu));
+			j0 = maxon::SafeConvert<maxon::Int32>(maxon::Floor(vv));
 
 			i1 = i0 + 1;
 			j1 = j0 + 1;
@@ -455,7 +363,7 @@ namespace OceanSimulation
 
 			if (doDisp_)
 			{
-				displacement.y = Interpolation(type, dispY_, points, frac_x, frac_z);  //BILERP(dispY_);
+				displacement.y = Interpolation(type, dispY_, points, frac_x, frac_z);
 			}
 
 			if (doNormals_)
@@ -478,7 +386,6 @@ namespace OceanSimulation
 
 			if (doJacob_)
 			{
-				//ComputeEigen(Interpolation(type, jxx_, points, frac_x, frac_z), Interpolation(type, jzz_, points, frac_x, frac_z), Interpolation(type, jxz_, points, frac_x, frac_z), jMinus);
 				jMinus = Interpolation(type, jMinus_, points, frac_x, frac_z);
 			}
 
@@ -486,77 +393,63 @@ namespace OceanSimulation
 		};
 
 	private:
-		maxon::Int32									LT_ = {};			///< phase of the simulation (looping time)
-		maxon::Float									Omega0_ = {};		///< omega 0 (w0)  note (17) 2PI/T
-		maxon::Int32									M_ = {};				///< the resolution of ocean in the X direction
-		maxon::Int32									N_ = {};				///< the resolution of ocean in the Z direction
-		maxon::Float									Lx_ = {};			///< the ocean size on unit in the x direction
-		maxon::Float									Lz_ = {};			///< the ocean size on unit in the z direction
-		maxon::Float									l_ = {};				///< the shortest wave length
-		maxon::Float									A_ = {};				///< Amplitude, desired wave height
-		maxon::Float									V_ = {};				///< Wind Speed  in m/s
-		maxon::Vector2d									WHat_;			///< wind direction
-		maxon::Float									CA_ = {};			///< Chop amount for the chopiness
-		maxon::Float									oceanDepth_ = {};	///< ocean's depth
-		maxon::Int32									seed_ = {};			///< seed for the generator
+		maxon::Int32									LT_ = {};
+		maxon::Float									Omega0_ = {};
+		maxon::Int32									M_ = {};
+		maxon::Int32									N_ = {};
+		maxon::Float									Lx_ = {};
+		maxon::Float									Lz_ = {};
+		maxon::Float									l_ = {};
+		maxon::Float									A_ = {};
+		maxon::Float									V_ = {};
+		maxon::Vector2d									WHat_;
+		maxon::Float									CA_ = {};
+		maxon::Float									oceanDepth_ = {};
+		maxon::Int32									seed_ = {};
 
-		maxon::MatrixNxM<maxon::Vector2d>				kv_;			///< store the vector k
-		maxon::MatrixNxM<maxon::Float>					km_;			///< store the magnitude of vector k
-
-
-		maxon::Float									alignement_ = {};	///< alignement of the wave in the wind direciton
-		maxon::Float									dampReflect_ = {};	///< weight of damped waves
-		maxon::Float									scaleNorm_ = {};		///< normalized scaled.
+		maxon::MatrixNxM<maxon::Vector2d>				kv_;
+		maxon::MatrixNxM<maxon::Float>					km_;
 
 
-		maxon::Bool										doDisp_ = {};		///< have to calculate the displacement
-		maxon::Bool										doChop_ = {};		///< have to calculate the chopiness
-		maxon::Bool										doNormals_ = {};		///< have to calculate normals
-		maxon::Bool										doJacob_ = {};		///< have to calculate jacobian
+		maxon::Float									alignement_ = {};
+		maxon::Float									dampReflect_ = {};
+		maxon::Float									scaleNorm_ = {};
 
-		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	h0_;			///< h0  (used in 26)
-		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	h0_minus_;		///< h0 minus (used in 26)
-		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	htilda_;		///< htilda (used in 26)
-		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	fftin_;			///< the array that will feed the FFT
 
-		maxon::MatrixNxM<maxon::Float>					dispX_; ///< the displacement result in x direction (chopiness)
-		maxon::MatrixNxM<maxon::Float>					dispY_; ///< the displacement result in y direciton (height)
-		maxon::MatrixNxM<maxon::Float>					dispZ_;	///< the displacement result in z direction (chopiness)
+		maxon::Bool										doDisp_ = {};
+		maxon::Bool										doChop_ = {};
+		maxon::Bool										doNormals_ = {};
+		maxon::Bool										doJacob_ = {};
 
-		maxon::MatrixNxM<maxon::Float>					normX_; ///< the normal x vector
-		maxon::MatrixNxM<maxon::Float>					normY_; ///< the normal y vector
-		maxon::MatrixNxM<maxon::Float>					normZ_; ///< the normal z vector
+		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	h0_;
+		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	h0_minus_;
+		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	htilda_;
+		maxon::MatrixNxM<maxon::Complex<maxon::Float>>	fftin_;
 
-		maxon::MatrixNxM<maxon::Float>					jxx_; ///< the recult of jacobian x direction
-		maxon::MatrixNxM<maxon::Float>					jzz_; ///< the recult of jacobian y direction
-		maxon::MatrixNxM<maxon::Float>					jxz_; ///< the recult of jacobian z direction
+		maxon::MatrixNxM<maxon::Float>					dispX_;
+		maxon::MatrixNxM<maxon::Float>					dispY_;
+		maxon::MatrixNxM<maxon::Float>					dispZ_;
 
-		maxon::MatrixNxM<maxon::Float>					foam_; ///< the foam for actual frame
-		maxon::MatrixNxM<maxon::Float>					jMinus_; ///< store the jminus of the frame
-		maxon::Float									lastFrameCompute_ = {}; ///< time of the last frame computed.
+		maxon::MatrixNxM<maxon::Float>					normX_;
+		maxon::MatrixNxM<maxon::Float>					normY_;
+		maxon::MatrixNxM<maxon::Float>					normZ_;
 
-		const  maxon::FFT_FLAGS fft_flags_ = maxon::FFT_FLAGS::CALC_INVERSE; ///< the FFT flags --- can be maxon::FFT_FLAGS::CALC_INVERSE | maxon::FFT_FLAGS::SUPPRESS_PADDING
+		maxon::MatrixNxM<maxon::Float>					jxx_;
+		maxon::MatrixNxM<maxon::Float>					jzz_;
+		maxon::MatrixNxM<maxon::Float>					jxz_;
 
-		//----------------------------------------------------------------------------------------
-		/// calculate the Dispersion Relation  (18)
-		/// @param[in]  k  : the vector to calculate the omega
-		/// return		the calculated Omega
-		//----------------------------------------------------------------------------------------
+		maxon::MatrixNxM<maxon::Float>					foam_;
+		maxon::MatrixNxM<maxon::Float>					jMinus_;
+		maxon::Float									lastFrameCompute_ = {};
+
+		const  maxon::FFT_FLAGS fft_flags_ = maxon::FFT_FLAGS::CALC_INVERSE;
+
 		maxon::Float Omega(maxon::Float k)
 		{
-			// if depth >50 tanh(k * depth) become 1.0 so negligeable
-			// if wave are small -> 1 + maxon::Sqr(k) * maxon::Sqr(L) (L =  uniths of length)
-			// calculate dispersion
 			maxon::Float omegaK = maxon::Sqrt(gravity * k  * maxon::Tanh(k * oceanDepth_));
-			// quantatize frequencies to repeat at timeloop
 			return Omega0_ > 0.0 ? maxon::Floor(omegaK / Omega0_) * Omega0_ : omegaK;
 		};
 
-		//----------------------------------------------------------------------------------------
-		/// calculate the philip spectrum of the vector k
-		/// @param[in]  k  : the vector to calculate the philip spectrum
-		/// return		the Phillips spectrum
-		//----------------------------------------------------------------------------------------
 		maxon::Float Phillips(maxon::Vector2d k)
 		{
 			maxon::Float k2 = k.GetSquaredLength();
@@ -568,40 +461,20 @@ namespace OceanSimulation
 			maxon::Float dot_k_wHat = knorm.x*WHat_.x + knorm.y * WHat_.y;
 
 
-			if (dot_k_wHat < 0.0) // remove damp waves
+			if (dot_k_wHat < 0.0)
 				dot_k_wHat *= maxon::Clamp01(1.0 - dampReflect_);
 
 			return A_ * maxon::Exp(-1.0 / (k2 * maxon::Sqr(L)) - k2 * maxon::Sqr(l_)) / k4 * maxon::Pow(maxon::Abs(dot_k_wHat), alignement_);  // from houdini
-			//return A_ * (maxon::Exp(-1.0 / (k2*maxon::Sqr(L)) ) / k4)  * (maxon::Exp(-k2 * maxon::Sqr(l_))) * maxon::Pow(maxon::Abs(dot_k_wHat),alignement_) ; // from paper
 		};
 
-		//----------------------------------------------------------------------------------------
-		/// Evaluate the result of the simulation and return the vectors for displacemenet, normals and jacobian
-		/// @param[in]  uv  : 2d vector that give the u and v coordinate
-		/// @param[out]  displacement  : reference to store the displacement result
-		/// @param[out]  normal  : reference to store the normals result
-		/// @param[out]  jacob : reference to store the jacobian result
-		/// return maxon::OK on success
-		//----------------------------------------------------------------------------------------
 
 
-		//----------------------------------------------------------------------------------------
-		/// Interpolation function, change interpolation by type
-		/// @param[in]  type  : type of interpolation to use
-		/// @param[in]  m  : the matrix of data
-		/// @param[in]  pointIndex  : an array that store the points to interpolate
-		/// @param[in]  f1  : the first scalar
-		/// @param[in]  f2  : the second scalar
-		/// return		the interpolated value
-		//----------------------------------------------------------------------------------------
 		maxon::Float Interpolation(const INTERTYPE type, const maxon::MatrixNxM<maxon::Float> &m, const maxon::BaseArray<maxon::Int32> &pointIndex, const maxon::Float f1, const maxon::Float  f2) const
 		{
-			// MAXON_SWITCH_CHECKALLENUMS_BEGIN;
 			switch (type)
 			{
 				case  INTERTYPE::LINEAR:
 				{
-					// do linear interpolation
 					if (pointIndex.GetCount() < 4)
 						return 1.0;
 
@@ -646,13 +519,8 @@ namespace OceanSimulation
 				default:
 					return 0.0;
 			}
-			// MAXON_SWITCH_CHECKALLENUMS_END;
 		};
 
-		//----------------------------------------------------------------------------------------
-		/// calculate the scale of the wave based on the parameter already given in the constructor
-		/// @return the 1/max value on the simulation
-		//----------------------------------------------------------------------------------------
 		maxon::Float CalculateNormalizedScale()
 		{
 			maxon::Float res = 1.0;
@@ -663,8 +531,8 @@ namespace OceanSimulation
 				return res;
 			};
 
-			maxon::Complex<maxon::Float> complexOmega(1, 0);		// this is calculate at time 0 so
-			maxon::Complex<maxon::Float> complexMinusOmega(1, 0); // omega*time or -omega * time -> Complex.setExp will end with  (1,0)  cos(0) and sin(0)
+			maxon::Complex<maxon::Float> complexOmega(1, 0);
+			maxon::Complex<maxon::Float> complexMinusOmega(1, 0);
 
 			auto prepareFFTIN = [this, &complexOmega, &complexMinusOmega](maxon::Int32 l)
 			{
@@ -679,49 +547,34 @@ namespace OceanSimulation
 			const maxon::FFTRef KissFFT = maxon::FFTClasses::Kiss().Create() iferr_return;
 			const maxon::FFT_SUPPORT options = KissFFT.GetSupportOptions();
 			if (!(options & maxon::FFT_SUPPORT::TRANSFORM_2D))
-				return res; // return a scale of 1.0
+				return res;
 
 			KissFFT.Transform2D(fftin_, dispY_, fft_flags_) iferr_return;
 
 			maxon::Float maxHeight = 0.0;
 
-			// avoid using parallel loop to get max value.
 			for (maxon::Int32 i = 0; i < dispY_.GetXCount(); i++)
 				for (maxon::Int32 j = 0; j < dispY_.GetYCount(); j++)
 					maxHeight = maxon::Max(maxHeight, maxon::Abs(dispY_(i, j)));
 
 			if (maxHeight == 0.0)
-				maxHeight = 0.00001; // avoid 0
-			// should be "res = 1.0 / maxHeight" but this is already scaled by A_ so we devide A_ by maxHeight
+				maxHeight = 0.00001;
 			res = A_ / maxHeight;
 
 			return res;
 		};
 
-		//----------------------------------------------------------------------------------------
-		/// compute the jacobian variable
-		/// @param[in]  jxx  : the jacobian xx param
-		/// @param[in]  jzz  : the jacobian zz param
-		/// @param[in]  jxz  : the jacobian xz param
-		/// @param[out] jMinus : the result of jacob
-		/// return maxon::OK on success
-		//----------------------------------------------------------------------------------------
 		maxon::Result<void> ComputeEigen(const maxon::Float &jxx, const maxon::Float &jzz, const maxon::Float &jxz, maxon::Float &jMinus) const
 		{
 			maxon::Float a, b;
-			// maxon::Float qplus, qminus;
 			a = jxx + jzz;
-			b = maxon::Sqrt((jxx - jzz)*(jxx - jzz) + 4.0 * jxz * jxz);  // (equation 32)
+			b = maxon::Sqrt((jxx - jzz)*(jxx - jzz) + 4.0 * jxz * jxz);
 
 			jMinus = 0.5*(a - b);
 
 			return maxon::OK;
 		};
 
-		//----------------------------------------------------------------------------------------
-		/// @param[in]  windDirection  : the wind Direction that have to be translate to a Vector
-		/// @return the wind Direction's vector normalized.
-		//----------------------------------------------------------------------------------------
 		maxon::Vector2d				GetWindDirectionNormalized(const maxon::Float windDirection) const
 		{
 			maxon::Vector2d windVector = maxon::Vector2d(maxon::Cos(windDirection), - maxon::Sin(windDirection));
@@ -729,8 +582,8 @@ namespace OceanSimulation
 			return windVector;
 		}
 
-	}; // end of OceanImplementation
+	};
 
 	MAXON_COMPONENT_CLASS_REGISTER(OceanImplementation, Ocean);
 
-} // end of namespace OceanSimulation
+}

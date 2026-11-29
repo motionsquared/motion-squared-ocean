@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Build Hot4D with a legacy Maxon SDK extracted on macOS.
 set -euo pipefail
 
 fail() {
@@ -53,8 +52,23 @@ cp -R "$repo_root/source" "$repo_root/res" "$plugin_root/"
 cp "$repo_root/project/projectdefinition.txt" "$project_dir/"
 cp "$repo_root/project/framework_registration-projecttool.cpp" "$plugin_root/source/framework_registration.cpp"
 
+if [[ "$target" == R21 ]]; then
+    "$python" - "$plugin_root/source/C4D_Object/OceanBranding.cpp" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_bytes()
+include = b'#include "customgui_base.h"'
+if source.count(include) != 1 or source.count(b"std::clamp(") != 3:
+    raise SystemExit("Unexpected Hot4D banner source in the staged R21 project")
+newline = b"\r\n" if b"\r\n" in source else b"\n"
+source = source.replace(include, include + newline + b'#include "maxon/utilities/apibasemath.h"')
+path.write_bytes(source.replace(b"std::clamp(", b"maxon::ClampValue("))
+PY
+fi
+
 if (( abi < 2025000 )); then
-    # These source processors parse newer module attributes in inactive branches.
     "$python" - "$plugin_root/source/OceanSimulation/OceanSimulation_decl.h" <<'PY'
 from pathlib import Path
 import sys
@@ -78,8 +92,6 @@ project_status=0
 generate_project || project_status=$?
 if (( project_status == 137 )) && [[ ! -s "$project/project.pbxproj" ]]; then
     cat "$project_log"
-    # Recent macOS rejects some legacy signatures on the verified SDK tooling.
-    # Apply a local ad hoc signature to this temporary copy of the generator.
     project_tool_app="$sdk_root/tools/projecttool/kernel_app.app"
     codesign --display --verbose=2 "$project_tool_app" || true
     codesign --force --deep --sign - "$project_tool_app"
@@ -97,12 +109,10 @@ if (( project_status != 0 )); then
 fi
 [[ -s "$project/project.pbxproj" ]] || fail "Maxon Project Tool did not generate $project."
 
-# The generated Xcode phases invoke 'python'. Keep the shim in this SDK copy.
 mkdir "$project_dir/.hot4d-tools"
 ln -s "$python" "$project_dir/.hot4d-tools/python"
 export PATH="$project_dir/.hot4d-tools:$PATH"
 
-# Current Xcode snapshots generated source inputs before running legacy build phases.
 processor="$sdk_root/frameworks/settings/sourceprocessor/sourceprocessor.py"
 frameworks=(core math)
 case "$target" in
@@ -121,9 +131,7 @@ for framework in "${frameworks[@]}"; do
 done
 generate_sources "$plugin_root"
 
-# Apple Clang 16 rejects traditional Maxon calls that use a template disambiguator
-# without an explicit template argument list. Keep the SDK's architecture flags.
-"$python" - "$sdk_root/frameworks/settings/compiler.xcconfig" <<'PY'
+"$python" - "$sdk_root/frameworks/settings/compiler.xcconfig" "$sdk_root" "$repo_root" <<'PY'
 from pathlib import Path
 import sys
 
@@ -132,15 +140,14 @@ original = path.read_bytes()
 assignment = b"OTHER_CPLUSPLUSFLAGS = $(OTHER_CPLUSPLUSFLAGS_BASE)"
 if original.count(assignment) != 1:
     raise SystemExit("Expected the Maxon C++ flags assignment in compiler.xcconfig")
-path.write_bytes(original.replace(
-    assignment, assignment + b" -Wno-missing-template-arg-list-after-template-kw"
-))
+flags = ["-Wno-missing-template-arg-list-after-template-kw", "-fdebug-compilation-dir=."]
+flags.extend(f'"-ffile-prefix-map={root}=."' for root in sys.argv[2:])
+path.write_bytes(original.replace(assignment, assignment + (" " + " ".join(flags)).encode()))
 PY
 
-# The generated project declares its framework target dependencies. Building it
-# directly lets Xcode use its current build system without old workspace settings.
 xcodebuild -project "$project" -target "$plugin_name" -configuration Release -sdk macosx \
     -jobs "$jobs" "ARCHS=${architectures[*]}" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+    LD_DYLIB_INSTALL_NAME=@rpath/motion-squared-ocean.xlib \
     COMPILER_INDEX_STORE_ENABLE=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
 
 binary="$plugin_root/$plugin_name.xlib"

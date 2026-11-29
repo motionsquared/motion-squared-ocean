@@ -41,10 +41,9 @@ public:
 	static NodeData* Alloc() { return NewObjClear(OceanSimulationEffector); }
 
 private:
-	mutable OceanSimulation::OceanRef oceanSimulationRef_; ///< the reference to the ocean simualtion
-	mutable maxon::Float currentTime_ = 0.0; ///< store the current time of the animation used in check dirty
+	mutable OceanSimulation::OceanRef oceanSimulationRef_;
+	mutable maxon::Float currentTime_ = 0.0;
 
-	// R21's BaseDocument::GetTime requires a mutable document pointer.
 #if MAXON_API_ABI_VERSION == 21014
 	using InitPointsDocument = BaseDocument;
 #else
@@ -53,14 +52,7 @@ private:
 
 	maxon::Result<void> InitializePoints(const BaseObject* op, InitPointsDocument* doc) const;
 
-	//----------------------------------------------------------------------------------------
-	/// Evaluate the result of the simulation and return the vectors for displacemenet, normals and jacobian
-	/// @param[in]  op	: the effector send for speed.
-	/// @param[in]  p  :  vector of the point to evaluate (only the x and z will be taken into account
-	/// @param[out]  displacement  : reference to store the displacement result
 
-	/// @return		maxon::OK on success
-	//----------------------------------------------------------------------------------------
 
 	maxon::Result<void> EvaluatePoint(const BaseObject* op, const maxon::Vector p, maxon::Vector &displacement) const;
 

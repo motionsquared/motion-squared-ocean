@@ -74,13 +74,12 @@ jobs:
       SDK_SHA256: ${{ matrix.sha256 }}
       INSTALL_VERSION: ${{ matrix.description }}
       ARCHITECTURES: ${{ matrix.archs }}
-      ARTIFACT: Hot4D-C4D-${{ matrix.version }}-macOS-${{ matrix.format }}
+      ARTIFACT: Hot4D-C4D-${{ matrix.version }}-macOS
 
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          # R21's Source Processor still uses the file mode removed in Python 3.11.
           python-version: ${{ matrix.target == 'R21' && '3.10' || '3.11' }}
 
       - name: Download and check the Maxon SDK
@@ -103,13 +102,20 @@ jobs:
           set -euo pipefail
           folder='Hot4D Legacy'
           if [[ "$TARGET" == R25 ]]; then folder='Hot4D R25 Legacy'; fi
-          read -r -a architectures <<< "$ARCHITECTURES"
-          bash scripts/Package-macOS.sh \
-            "$RUNNER_TEMP/c4d-sdk/plugins/motion-squared-ocean/motion-squared-ocean.xlib" \
-            "$folder" "$INSTALL_VERSION" "dist/$ARTIFACT.zip" "${architectures[@]}"
+          binary="$RUNNER_TEMP/c4d-sdk/plugins/motion-squared-ocean/motion-squared-ocean.xlib"
+          if [[ "$TARGET" != R21 ]]; then
+            read -r -a architectures <<< "$ARCHITECTURES"
+            bash scripts/Package-macOS.sh "$binary" "$folder" "$INSTALL_VERSION" \
+              "dist/$ARTIFACT-Universal.zip" "${architectures[@]}"
+            intel="$RUNNER_TEMP/hot4d-intel.xlib"
+            lipo "$binary" -thin x86_64 -output "$intel"
+            binary="$intel"
+          fi
+          bash scripts/Package-macOS.sh "$binary" "$folder" "$INSTALL_VERSION" \
+            "dist/$ARTIFACT-Intel.zip" x86_64
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ARTIFACT }}
-          path: dist/${{ env.ARTIFACT }}.zip
+          path: dist/${{ env.ARTIFACT }}-*.zip
           if-no-files-found: error
