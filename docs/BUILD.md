@@ -26,13 +26,24 @@ The project's Release binary is written to `build/<target>/sdk/plugins/motion-sq
 
 ## Build for 2026 and 2027
 
-You need the Cinema 4D 2026 SDK, Visual Studio 2022 Build Tools with ClangCL and CMake, Windows SDK 10.0.20348.0, and Python 3. The proprietary Maxon SDK is a separate dependency and is not included.
+You need the Cinema 4D 2026 SDK, Visual Studio 2022 Build Tools with ClangCL and CMake, Windows SDK 10.0.20348.0, and Python 3. Extract the separately downloaded Maxon SDK into `build/2026/sdk` inside the repository.
 
 ```powershell
-python scripts/run_build.py -SdkRoot 'C:/path/to/c4d-sdk-2026'
+python scripts/run_build.py
 ```
 
-CMake and Python must be on PATH, or pass `-CMake` and `-Python` with their executable paths. Use `-CinemaExecutable` for a non-default Cinema 4D location. The build defaults to one compiler worker and writes the plugin to `build/ClangCL/bin/Release/plugins/motion-squared-ocean`.
+Pass `-SdkRoot` if you extracted the SDK elsewhere. Use a separate `-BuildDirectory` when switching SDKs to avoid reusing a CMake cache. CMake and Python can be on PATH, or you can specify them with `-CMake` and `-Python`. If Cinema 4D 2026 is installed in the standard Program Files location, the script sets it as the Visual Studio debugger executable. Use `-CinemaExecutable` to point the debugger at another copy. The build uses one compiler worker by default and writes the plugin to `build/ClangCL/bin/Release/plugins/motion-squared-ocean`.
+
+## Build on macOS
+
+Use Xcode and Python 3 with the matching Cinema 4D SDK. Run the project generator in the extracted SDK copy for R21 through 2025. R21 builds for Intel. The later targets build for Intel and Apple silicon.
+
+```sh
+bash scripts/Build-macOS-ProjectTool.sh R25 build/R25/sdk
+bash scripts/Build-macOS.sh build/2026/sdk build/2026/macos
+```
+
+The macOS workflows under `.github/workflows` list the SDK archives, toolchain and packaging commands used for the published builds.
 
 ## Tests
 
@@ -41,4 +52,4 @@ python -m unittest discover -s tests -p "test_*.py"
 python scripts/run_host_tests.py --modules build/ClangCL/bin/Release/plugins
 ```
 
-The host test command needs licensed Cinema 4D c4dpy. GitHub Actions checks the saved parameter schema and Python syntax. Private scene fixtures and generated test results stay local.
+The host test command needs a licensed Cinema 4D `c4dpy`. It checks the standard Cinema 4D 2026 installation first, then PATH. Pass `--host` to use a different installation. GitHub Actions checks the saved parameter schema and Python syntax. Private scene fixtures and generated test results stay local.

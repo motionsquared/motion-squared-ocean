@@ -53,7 +53,6 @@ CONTAINER OceanDescription
 
 		BOOL OD_DO_CATMU_INTER { }
 		
-		// BOOL OD_DO_NORMALS {  }
 		
 		SEPARATOR { LINE; }
 		

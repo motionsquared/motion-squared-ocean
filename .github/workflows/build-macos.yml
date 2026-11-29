@@ -1,0 +1,64 @@
+name: Hot4D macOS builds
+
+on:
+  push:
+    branches: [build/hot4d-macos]
+    paths:
+      - .github/workflows/build-macos.yml
+      - scripts/Build-macOS.sh
+      - scripts/Package-macOS.sh
+      - project/**
+      - res/**
+      - source/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  modern:
+    name: Cinema 4D 2026 and 2027 (Intel and Universal)
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      SDK_SHA256: c711ffa9c1b18ba262a9faa478ef124773b84f5c97527bfc5b28c427c10777f6
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download and check the Maxon SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          cmake --version
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/c4d-sdk.zip" \
+            https://developers.maxon.net/downloads/Cinema_4D_CPP_SDK_2026_0_0.zip
+          printf '%s  %s\n' "$SDK_SHA256" "$RUNNER_TEMP/c4d-sdk.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/c4d-sdk.zip" "$RUNNER_TEMP/c4d-sdk"
+
+      - name: Build the plug-in
+        shell: bash
+        run: bash scripts/Build-macOS.sh "$RUNNER_TEMP/c4d-sdk" "$RUNNER_TEMP/hot4d-build"
+
+      - name: Package the Intel and Universal binaries and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/hot4d-build/bin/Release/plugins/motion-squared-ocean/motion-squared-ocean.xlib"
+          intel="$RUNNER_TEMP/hot4d-intel.xlib"
+          lipo "$binary" -thin x86_64 -output "$intel"
+          bash scripts/Package-macOS.sh "$binary" 'Hot4D 2026 Legacy' '2026 and 2027' \
+            dist/Hot4D-C4D-2026-2027-macOS-Universal.zip arm64 x86_64
+          bash scripts/Package-macOS.sh "$intel" 'Hot4D 2026 Legacy' '2026 and 2027' \
+            dist/Hot4D-C4D-2026-2027-macOS-Intel.zip x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hot4D-C4D-2026-2027-macOS
+          path: dist/Hot4D-C4D-2026-2027-macOS-*.zip
+          if-no-files-found: error

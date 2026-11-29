@@ -1,6 +1,6 @@
 # Hot4D 2026 Legacy by M2
 
-An open-source ocean deformer and MoGraph effector for **Cinema 4D on Windows x64**. It loads Valkaari S24 and Kent HOT4D objects in existing scenes.
+An open-source ocean deformer and MoGraph effector for **Cinema 4D on Windows and macOS**. It loads Valkaari S24 and Kent HOT4D objects in existing scenes.
 
 ![Hot4D ocean animation and settings in Cinema 4D](docs/hot4d-preview.gif)
 
@@ -8,48 +8,48 @@ An open-source ocean deformer and MoGraph effector for **Cinema 4D on Windows x6
 
 ## Download
 
-Choose one ZIP for your Cinema 4D version.
+Choose one ZIP for your Cinema 4D version. Open the folder for your platform after extracting it.
 
-| Cinema 4D version | Windows x64 download |
-| --- | --- |
-| 2026 and 2027 | [Hot4D-C4D-2026-2027-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2026-2027-Windows-x64.zip) |
-| 2025 | [Hot4D-C4D-2025-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2025-Windows-x64.zip) |
-| 2024 (2024.0.2+) | [Hot4D-C4D-2024-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2024-Windows-x64.zip) |
-| 2023 (2023.0.1+) | [Hot4D-C4D-2023-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2023-Windows-x64.zip) |
-| R25.009+ and S26 | [Hot4D-C4D-R25-S26-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-R25-S26-Windows-x64.zip) |
-| R23.110 Service Pack 1 and S24.037+ | [Hot4D-C4D-R23-S24-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R23-S24-Windows-x64.zip) |
-| R21.022+ and S22.014+ | [Hot4D-C4D-R21-S22-Windows-x64.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R21-S22-Windows-x64.zip) |
+| Cinema 4D version | Platform builds | Download |
+| --- | --- | --- |
+| 2026 and 2027 | Windows x64, macOS Intel and Universal | [Hot4D-C4D-2026-2027.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2026-2027.zip) |
+| 2025 | Windows x64, macOS Intel and Universal | [Hot4D-C4D-2025.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2025.zip) |
+| 2024 (2024.0.2+) | Windows x64, macOS Intel and Universal | [Hot4D-C4D-2024.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2024.zip) |
+| 2023 (2023.0.1+) | Windows x64, macOS Intel and Universal | [Hot4D-C4D-2023.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-2023.zip) |
+| R25.009+ and S26 | Windows x64, macOS Intel and Universal | [Hot4D-C4D-R25-S26.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-C4D-R25-S26.zip) |
+| R23.110 Service Pack 1 and S24.037+ | Windows x64, macOS Intel and Universal | [Hot4D-C4D-R23-S24.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R23-S24.zip) |
+| R21.022+ and S22.014+ | Windows x64, macOS Intel | [Hot4D-C4D-R21-S22.zip](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.2/Hot4D-C4D-R21-S22.zip) |
 
-[R25–2027 bundle (five ZIPs)](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/download/v2026-legacy.1/Hot4D-R25-to-2027-Windows-x64.zip) · [R21–S24 release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.2) · [R25–2027 release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.1)
+**macOS Universal** supports Apple silicon and Intel. R21/S22 includes an Intel Mac build.
 
-These builds are previews. Host testing for R21, S22, R23, and S24 is pending. New Hot4D objects use temporary plugin IDs. [Validation](docs/VALIDATION.md)
+These are preview builds. The Windows binaries are unsigned. The macOS binaries are ad hoc signed and unnotarized. In-app testing of the rebuilt packages is pending. New Hot4D objects use temporary plugin IDs. [Validation](docs/VALIDATION.md)
+
+[R25–2027 release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.1) · [R21–S24 release notes](https://github.com/motionsquared/hot4d-2026-legacy-by-m2/releases/tag/v2026-legacy.2)
 
 ### Verify your download
 
-Microsoft Defender Antivirus reported **no threats detected** on **28 November 2026** for all seven Windows ZIPs and their seven extracted `.xdl64` plug-ins. The scan used engine `1.1.26100.4` and security intelligence `1.463.509.0`.
+Microsoft Defender Antivirus reported **no threats detected** on **29 November 2026** for all seven ZIPs and their 20 extracted plug-ins. The scan used engine `1.1.26100.4` and security intelligence `1.463.516.0`. Each ZIP includes its corresponding GPL source.
 
-Each ZIP includes its corresponding GPL source. The preview plug-ins are unsigned.
-
-To check your download, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-2027-Windows-x64.zip` in PowerShell from your download folder. Use the filename you downloaded and compare the **Hash** with the ZIP checksum below or under **Assets** on its release page.
+From your download folder, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-2027.zip` in Windows PowerShell or `shasum -a 256 Hot4D-C4D-2026-2027.zip` in macOS Terminal. Use the filename you downloaded and compare the result with its ZIP checksum below.
 
 <details>
 <summary>SHA-256 checksums and Defender results</summary>
 
-| Cinema 4D | SHA-256 | Defender result (28 November 2026) |
+| Cinema 4D version | SHA-256 | Defender result (29 November 2026) |
 | --- | --- | --- |
-| 2026 and 2027 | ZIP `9a616ac275d4cb8e1d213c4e01d5515445cf10e1b39ac19f22e02d31877ed588`<br>Plug-in `494555bc9a23fba02b92bbf059823b51faca1c86b63281016ca14e1b4b7840fb` | No threats detected in either file |
-| 2025 | ZIP `15fee7ff9d7c7c864f644ba5ab3ff1c3f4f2cbfa450d15a3e4343588360424ff`<br>Plug-in `52e254d8919038e1af216ea668055c9a05daeb924dfc1355dee4224b057afdee` | No threats detected in either file |
-| 2024 (2024.0.2+) | ZIP `01d4e9a0627d0bc000ba8268cfaf07c89e562e5ed6f1a05b921117b40329c090`<br>Plug-in `f8ddeb6a673adf69718ae63b186a3c9e9d98f4281d9a2d7dfb7ca3655a342520` | No threats detected in either file |
-| 2023 (2023.0.1+) | ZIP `ee89d62ba982cec34d328e9a4077d8fd03fd324bc22c68d80bb0bc29a3722e06`<br>Plug-in `622f13b43445656c401f0a533b6798544c2df2a17d5173f26784432d2010cfa6` | No threats detected in either file |
-| R25.009+ and S26 | ZIP `b21e2f1debeb5c5e3e368eb24c7c6cd0f2b365af97130a439bfddfce5910af42`<br>Plug-in `5291485a4078ca012d84791c93ded8eba0bd3a728f5fb994289e800849aec38b` | No threats detected in either file |
-| R23.110 Service Pack 1 and S24.037+ | ZIP `42c19eab61424f86713108094a54d87d090cde859eca05c0b300f5c0cecb904f`<br>Plug-in `980e61af0e96bbe7c01edd48f4ce38715d43b2a5619381330666573e3cb0f855` | No threats detected in either file |
-| R21.022+ and S22.014+ | ZIP `3613744fcf23cbe15c0af7784843bc236b0e3eebdfcea6b432c5ccc4a5b8b0d2`<br>Plug-in `2da877abbd257c1cf06ca111048dbe243ffceb9d901618f4fd4efa8afe692182` | No threats detected in either file |
+| 2026 and 2027 | ZIP `09768cc7be6e485d7f8e768e9ee5a917d6cb1eed08902ef9bbccb0576170c6b5`<br>Windows plug-in `943784b92d2d9fd50cb96fbadc9bde9d0d6e65ef8fd014e1486bb010a38c4118`<br>macOS Intel `15c841d9517b7743c0c7154753794ec749876968918c57c36509e99be55bd239`<br>macOS Universal `2cb2793396b8864c2d569cd49b2912eb943b9b92b5447bdc4912eb2686fc8f74` | No threats detected |
+| 2025 | ZIP `bf8b3be99d6f75cf4db8c2e37fe371f7ae4b9d44ec83a4f568915fbce8ba0bf6`<br>Windows plug-in `3f5e164d4ee943619fce432dfa97122ee4707ac97b921791cb5afd2ebd2774d2`<br>macOS Intel `30e991f7c8dbf2297297df31378f8d2e8c549e1162ab3fd9d3b4759de88eadbc`<br>macOS Universal `bc303d353f47b7794b06c552621cb3619a4efec3ffa0fbdb0a85019484d0da07` | No threats detected |
+| 2024 (2024.0.2+) | ZIP `f49f89a1672f9192b4cb50311e346f136778668bc3f34500b57c49f7e0f54a7e`<br>Windows plug-in `695d432193a9adc5ffabcc4aab29a3de6a19bb5dcb7c28316e7ac30a8365de43`<br>macOS Intel `8d0871e0c1121762b68071de831a445ed1f4262987a23f85a8feb6e39635c941`<br>macOS Universal `8c0ceb0035e0ea144456126deaa5d16d5663b0891d7f6827c2266b0eaf75630b` | No threats detected |
+| 2023 (2023.0.1+) | ZIP `ddebdb9d9d076c2c3c5a803c650646e1b86a2925ea97271a6bc49d173db433f1`<br>Windows plug-in `d88f1f9ce1abaaedfb19330ed1918d14dd2382f3918d5eabafabe80fe30448af`<br>macOS Intel `177d0e388a0a78c3ad867de523298bb34bb740548ca61ba78fe43d296b013ad4`<br>macOS Universal `32adb935b95b3306261757f28840b9cf03aeb571acda71a55e8585ded75102e7` | No threats detected |
+| R25.009+ and S26 | ZIP `c6f98a4c348adafe357af2567f0b32e4e33bd0185f03fb71bc6bf109261aa49d`<br>Windows plug-in `3b12fb7cfca539b07a7d61b9a386328c41fc51fccd5896e391b255f4ad17ec53`<br>macOS Intel `19e4a24bd51c66e31e2046b7213ddc921fd4007409d831fecaf1f3e91942001a`<br>macOS Universal `f593cef7525b008baeedf8d57ffb4e85fbd0aead5c6b4de4216816f615627b11` | No threats detected |
+| R23.110 Service Pack 1 and S24.037+ | ZIP `bcbab056394953d86f389842def91d6389f07fb1c65e8d75399f1a55a5df3c0d`<br>Windows plug-in `add8a0b4bdabd4c7eec0a831516bbcef2f0a56699a1970d00b47e44954d482d4`<br>macOS Intel `d1b1381ea42dd6cc14e2a31ce3888803f26591222aef9e70f654b17284e4ea3d`<br>macOS Universal `cc400d2494dbd62c95e98489c38296d7ae047b780e8d97e47576840e9dec2ed4` | No threats detected |
+| R21.022+ and S22.014+ | ZIP `88afb8e9a9d2caf81aabd727c9b4104c679a29744a7976ed5f36efa57d2d7ba9`<br>Windows plug-in `cde7b8491d6a05762c79c796b139052785f826fe94d1a2bf9863ed7ce20f5905`<br>macOS Intel `6287e2e8912824da9bc54b3cdb3752440c380b25d305fd8f8b17139042b873b4` | No threats detected |
 
 </details>
 
 ## Install
 
-Quit Cinema 4D, extract the ZIP, and copy the entire plugin folder into the **plugins** directory in that Cinema 4D version’s preferences. Restart Cinema 4D and search for **Hot4D**. Use one HOT4D implementation per Cinema 4D process because the legacy IDs overlap. [Installation guide](docs/INSTALL.md)
+Quit Cinema 4D, extract the ZIP, open the folder for your platform, and copy the entire Hot4D folder into the **plugins** directory in that Cinema 4D version’s preferences. Restart Cinema 4D and search for **Hot4D**. Use one HOT4D implementation per Cinema 4D process because the legacy IDs overlap. [Installation guide](docs/INSTALL.md)
 
 ## Documentation
 

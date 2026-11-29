@@ -39,8 +39,6 @@ if (!(Test-Path -LiteralPath $projectTool -PathType Leaf) -or
 }
 
 if ($Toolset -eq 'v143' -and $Target -in @('R21', 'R23')) {
-    # Modern MSVC instantiates incomplete reference types when probing Create().
-    # Match the SDK's zero-argument pointer factory without instantiating its return type.
     $factoryHeader = Join-Path $SdkRoot 'frameworks/core.framework/source/maxon/objectbase.h'
     $headerText = [IO.File]::ReadAllText($factoryHeader)
     $factoryProbe = 'template <typename I> struct VirtualCreate<I, decltype(I::Create())>'
@@ -69,7 +67,6 @@ foreach ($tree in @('source', 'res')) {
 Copy-Item -LiteralPath (Join-Path $projectRoot 'project/projectdefinition.txt') -Destination (Join-Path $pluginRoot 'project') -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'project/framework_registration-projecttool.cpp') -Destination (Join-Path $pluginRoot 'source/framework_registration.cpp') -Force
 if ($abi -lt 2025000) {
-    # The older Maxon source processor parses even inactive preprocessor branches.
     $declarationPath = Join-Path $pluginRoot 'source/OceanSimulation/OceanSimulation_decl.h'
     $declaration = [IO.File]::ReadAllText($declarationPath)
     $moduleAttribute = ', MAXON_IMPLEMENTATION_MODULE("net.motionsquared.ocean")'
@@ -94,5 +91,14 @@ $buildArguments = @(
     "/p:PlatformToolset=$Toolset", "/p:CL_MPCount=$Jobs", '/m:1', '/nodeReuse:false', '/verbosity:minimal'
 )
 if ($WindowsSdkVersion) { $buildArguments += "/p:WindowsTargetPlatformVersion=$WindowsSdkVersion" }
-& $MSBuild @buildArguments
-if ($LASTEXITCODE -ne 0) { throw "The Cinema 4D $Target build failed." }
+$previousCompilerOptions = $env:_CL_
+$previousLinkerOptions = $env:_LINK_
+try {
+    $env:_CL_ = ('{0} /d1trimfile:"{1}"' -f $previousCompilerOptions, $SdkRoot).Trim()
+    $env:_LINK_ = ('{0} /PDBALTPATH:motion-squared-ocean.pdb' -f $previousLinkerOptions).Trim()
+    & $MSBuild @buildArguments
+    if ($LASTEXITCODE -ne 0) { throw "The Cinema 4D $Target build failed." }
+} finally {
+    $env:_CL_ = $previousCompilerOptions
+    $env:_LINK_ = $previousLinkerOptions
+}

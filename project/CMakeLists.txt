@@ -1,13 +1,9 @@
-# Project-local CMake override for HOT4D.
-# This file intentionally replaces the auto-generated target definition from projectdefinition.txt
-# so we can control Maxon registration bootstrap behavior reproducibly.
 
 set(CMAKE_CURRENT_SOURCE_DIR ${CMAKE_CURRENT_LIST_DIR})
 
 include(${MAXON_TOOLING_DIR}/sdk_targets.cmake)
 include(${MAXON_TOOLING_DIR}/sdk_compiler_helper.cmake)
 
-# --- general ---
 set(maxon_targetName motion-squared-ocean)
 set(maxon_targetType DLL)
 set(maxon_targetFrameworkDependencies
@@ -30,11 +26,6 @@ set(maxon_targetSourceDirectories
   source
   res
 )
-# IMPORTANT:
-# We provide our own bootstrap translation unit in source/framework_registration.cpp
-# which includes register.hxx on the non-framework path to make declaration/class/component
-# registration visible for Ocean().Create(). Therefore we must NOT also compile the generated
-# register.cpp, otherwise registration entry paths conflict.
 set(maxon_targetRegisterGeneratedFileNames
   interface_registration.cpp
 )
@@ -47,7 +38,6 @@ if(MS_OCEAN_LEGACY_COMPAT)
   list(APPEND maxon_targetPrivateCompileDefinitions MS_OCEAN_LEGACY_COMPAT)
 endif()
 
-# --- WINDOWS specific ---
 set(maxon_excludeFromBuild.WINDOWS)
 set(maxon_exclude.WINDOWS)
 set(maxon_additionalDefinitions.WINDOWS)
@@ -65,7 +55,6 @@ set(maxon_prebuildEvents.WINDOWS.DEBUG [=[]=])
 set(maxon_prebuildEvents.WINDOWS.RELEASE [=[]=])
 set(maxon_subsystem.WINDOWS WINDOWS)
 
-# --- MACOS specific ---
 set(maxon_excludeFromBuild.MACOS)
 set(maxon_exclude.MACOS)
 set(maxon_additionalDefinitions.MACOS)
@@ -77,7 +66,6 @@ set(maxon_additionalSourceFiles.MACOS)
 set(maxon_prebuildEvents.MACOS.DEBUG [=[]=])
 set(maxon_prebuildEvents.MACOS.RELEASE [=[]=])
 
-# --- LINUX specific ---
 set(maxon_excludeFromBuild.LINUX)
 set(maxon_exclude.LINUX)
 set(maxon_additionalDefinitions.LINUX)
@@ -91,7 +79,6 @@ set(maxon_additionalIncludeDirectories.LINUX)
 set(maxon_prebuildEvents.LINUX.DEBUG [=[]=])
 set(maxon_prebuildEvents.LINUX.RELEASE [=[]=])
 
-# --- Compiler specific ---
 set(maxon_additionalCompileOptions.MSVC.CPP)
 set(maxon_additionalCompileOptions.MSVC.C)
 set(maxon_additionalCompileOptions.GNU.C)
@@ -99,7 +86,6 @@ set(maxon_additionalCompileOptions.GNU.CPP)
 set(maxon_additionalCompileOptions.CLANG.C)
 set(maxon_additionalCompileOptions.CLANG.CPP)
 
-# --- Linker specific ---
 set(maxon_additionalLinkerOptions.MSVC.DEBUG)
 set(maxon_additionalLinkerOptions.MSVC.RELEASE)
 set(maxon_additionalLinkerOptions.CLANG.DEBUG)
@@ -108,3 +94,9 @@ set(maxon_additionalLinkerOptions.CLANG.RELEASE)
 set(maxon_targetFrameworkDependencies ${maxon_targetFrameworkDependencies} PARENT_SCOPE)
 
 MaxonTargets_ProcessCinemaTargetVars()
+
+if(WIN32)
+  target_link_options(${maxon_targetName} PRIVATE /PDBALTPATH:motion-squared-ocean.pdb)
+elseif(APPLE)
+  set_property(TARGET ${maxon_targetName} PROPERTY XCODE_ATTRIBUTE_LD_DYLIB_INSTALL_NAME "@rpath/motion-squared-ocean.xlib")
+endif()

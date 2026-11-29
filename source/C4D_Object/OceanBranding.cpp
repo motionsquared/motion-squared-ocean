@@ -50,7 +50,6 @@ public:
             const Int32 cropWidth = std::clamp(Int32(width / scale), 1, imageWidth);
             const Int32 cropHeight = std::clamp(Int32(height / scale), 1, imageHeight);
             const Int32 cropLeft = (imageWidth - cropWidth) / 2;
-            // Keep the visor and horizon in the crop as the panel widens.
             const Int32 cropTop = std::clamp(Int32(imageHeight * 0.42) - cropHeight / 2, 0, imageHeight - cropHeight);
             DrawBitmap(_background, 0, 0, width, height, cropLeft, cropTop, cropWidth, cropHeight, BMP_NORMALSCALED);
         }

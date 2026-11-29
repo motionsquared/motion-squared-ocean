@@ -3,7 +3,6 @@
 #include "c4d.h"
 #include "c4d_plugin.h"
 #include <initializer_list>
-// Development-only IDs. Obtain permanent Maxon IDs before public distribution.
 #ifndef MS_OCEAN_DEFORMER_ID
 #define MS_OCEAN_DEFORMER_ID 1000001
 #endif

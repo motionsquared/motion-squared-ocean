@@ -1,5 +1,13 @@
 # Validation
 
+## Windows and macOS rebuild
+
+The seven Windows binaries were rebuilt with the SDK and toolchain versions listed below. Their native entry points and runtime dependencies match the earlier Windows builds. Each package contains its matching plugin resources and corresponding source.
+
+The macOS workflow built seven Intel and six Universal binaries. The packaging checks verified each Mach-O architecture, native entry point, portable library install name and ad hoc signature. The packaged binaries and source were checked for machine-specific build paths.
+
+Runtime testing of the rebuilt binaries remains pending. Cinema 4D 2027's Python host paused for a licence selection before the smoke test could start. The in-app results below refer to earlier Windows binaries.
+
 ## v2026-legacy.2
 
 The Windows x64 builds use Maxon's R21.022 SDK (ABI 21014) and R23.107 SDK (ABI 23004). The build environment uses Visual Studio 2022 (v143) and Windows SDK 10.0.20348.0. The Project Tool script adjusts a template probe in the extracted SDK copy for the v143 compiler.
@@ -12,7 +20,7 @@ The two packages contain distinct x64 binaries with Cinema 4D's native entry poi
 
 The Windows x64 Release binaries were built and linked with the R25.009, 2023.0.1, 2024.0.2, 2025.0.0 and 2026.0.0 SDKs. The Project Tool builds used Visual Studio 2022 with toolset v143. The 2026 SDK build used ClangCL. A source test checks that the historical saved parameter IDs are preserved.
 
-The exact binary in the 2026/2027 ZIP loaded in a Cinema 4D 2027.1.0 Trial session on Windows x64. A saved deformer opened and its Ocean Simulation settings and responsive banner displayed. Runtime checks for the current binaries in R25, S26, and 2023–2026 are pending. The command-line trial host stopped before the test script started, so the full host suite is also pending for this prerelease.
+The original binary in the 2026/2027 ZIP loaded in a Cinema 4D 2027.1.0 Trial session on Windows x64. A saved deformer opened and its Ocean Simulation settings and responsive banner displayed. Runtime checks for the current binaries in R25, S26, and 2023–2026 are pending. The command-line trial host stopped before the test script started, so the full host suite is also pending for this prerelease.
 
 Maxon documents that the R25 ABI also covers S26 and the 2026 ABI also covers 2027. [Maxon ABI documentation](https://developers.maxon.net/docs/cpp/2027_0_0/page_requirements.html)
 

@@ -1,9 +1,12 @@
-# Install Hot4D 2026 Legacy by M2 on Windows x64
+# Install Hot4D 2026 Legacy by M2
 
-1. Choose one ZIP for your version from the [README download table](../README.md#download).
+1. Choose one ZIP for your version from the [download table](https://github.com/motionsquared/hot4d-2026-legacy-by-m2#download).
 2. Quit Cinema 4D and extract the ZIP.
-3. Copy the complete plugin folder from the archive to the **plugins** directory in that version's Cinema 4D preferences. You can also add the folder through **Preferences → Plugins**. Keep the `.xdl64` binary and `res` folder together.
-4. Restart Cinema 4D. Open the named submenu under **Extensions**, or search for **Hot4D** in the command search.
+3. Open **Windows x64**, **macOS Intel**, or **macOS Universal** for your computer.
+4. Copy the complete Hot4D folder into the **plugins** directory in that version’s Cinema 4D preferences. You can also add it through **Preferences → Plugins**. Keep the plugin binary and its `res` folder together.
+5. Restart Cinema 4D. Open the named submenu under **Extensions**, or search for **Hot4D** in the command search.
+
+Use **macOS Universal** on Apple silicon. It also runs on supported Intel Macs. **R21/S22** includes an Intel Mac build. macOS binaries are ad hoc signed and unnotarized.
 
 | Cinema 4D version | Plugin folder and submenu |
 | --- | --- |
