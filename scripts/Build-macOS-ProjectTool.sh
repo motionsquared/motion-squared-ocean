@@ -102,6 +102,25 @@ mkdir "$project_dir/.hot4d-tools"
 ln -s "$python" "$project_dir/.hot4d-tools/python"
 export PATH="$project_dir/.hot4d-tools:$PATH"
 
+# Current Xcode snapshots generated source inputs before running legacy build phases.
+processor="$sdk_root/frameworks/settings/sourceprocessor/sourceprocessor.py"
+frameworks=(core math)
+case "$target" in
+    R23|R25|2023) frameworks+=(geom) ;;
+    2024|2025) frameworks+=(modeling_geom) ;;
+esac
+frameworks+=(mesh_misc misc cinema)
+generate_sources() {
+    local module=$1
+    "$python" "$processor" "$module"
+    [[ -s "$module/generated/hxx/register.cpp" ]] ||
+        fail "Maxon Source Processor did not generate sources for $module."
+}
+for framework in "${frameworks[@]}"; do
+    generate_sources "$sdk_root/frameworks/$framework.framework"
+done
+generate_sources "$plugin_root"
+
 # The generated project declares its framework target dependencies. Building it
 # directly lets Xcode use its current build system without old workspace settings.
 xcodebuild -project "$project" -target "$plugin_name" -configuration Release -sdk macosx \

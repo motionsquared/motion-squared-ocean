@@ -3,6 +3,11 @@ name: Hot4D macOS builds
 on:
   push:
     branches: [build/hot4d-macos]
+    paths:
+      - scripts/Build-macOS.sh
+      - project/**
+      - res/**
+      - source/**
   workflow_dispatch:
 
 permissions:
