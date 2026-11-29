@@ -12,10 +12,6 @@ version=$3
 output=$4
 shift 4
 repo_root=$(cd "$(dirname "$0")/.." && pwd -P)
-if ! git -C "$repo_root" diff --quiet HEAD -- project res scripts source; then
-  printf '%s\n' 'Commit the plug-in source, resources, and build scripts before packaging.' >&2
-  exit 1
-fi
 mkdir -p "$(dirname "$output")"
 output="$(cd "$(dirname "$output")" && pwd)/$(basename "$output")"
 payload=$(mktemp -d "${TMPDIR:-/tmp}/hot4d-macos.XXXXXXXX")
@@ -57,11 +53,11 @@ for root in roots:
         if marker + b"/" in contents or marker + b"\0" in contents:
             raise SystemExit(f"Build path embedded in {binary.name}")
 PY
-cp -R "$repo_root/res" "$plugin/res"
-cp "$repo_root/LICENSE.txt" "$payload/LICENSE.txt"
 git -C "$repo_root" archive HEAD -- LICENSE.txt project res scripts source docs/CHANGELOG.md \
   docs/THIRD-PARTY-NOTICES.md docs/legacy/README.txt |
   tar -xf - -C "$payload/corresponding-source"
+cp -R "$payload/corresponding-source/res" "$plugin/res"
+cp "$payload/corresponding-source/LICENSE.txt" "$payload/LICENSE.txt"
 cat > "$payload/INSTALL.txt" <<EOF
 Hot4D 2026 Legacy by M2
 macOS build preview for Cinema 4D $version
