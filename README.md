@@ -30,16 +30,16 @@ These are preview builds. The Windows binaries are unsigned. The macOS binaries 
 
 ### Verify your download
 
-Microsoft Defender Antivirus reported **no threats detected** on **29 November 2026** for the seven per-version ZIPs and their 20 extracted plug-ins. The scan used engine `1.1.26100.4` and security intelligence `1.463.516.0`. Each ZIP includes its corresponding GPL source.
+Microsoft Defender Antivirus reported **no threats detected** on **29 November 2026** for all nine GitHub release ZIPs and 21 distinct extracted plug-ins. The scan used engine `1.1.26100.4` and security intelligence `1.463.520.0`. The combined bundle and per-version ZIPs include their corresponding GPL source.
 
 From your download folder, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-2027.zip` in Windows PowerShell or `shasum -a 256 Hot4D-C4D-2026-2027.zip` in macOS Terminal. Use the filename you downloaded and compare the result with its SHA-256 checksum below.
 
-**Combined Win-Mac ZIP** `93851c59281dcd4bbbbb61c3c168d4ae8b6ec578fb2f3880c8aafbdfa9f3f0da`
+**Combined Win-Mac ZIP** `93851c59281dcd4bbbbb61c3c168d4ae8b6ec578fb2f3880c8aafbdfa9f3f0da` · No threats detected
 
 <details>
 <summary>SHA-256 checksums and Defender results</summary>
 
-| Cinema 4D version | SHA-256 | Defender result (29 November 2026) |
+| Download | SHA-256 | Defender result (29 November 2026) |
 | --- | --- | --- |
 | 2026 and 2027 | ZIP `09768cc7be6e485d7f8e768e9ee5a917d6cb1eed08902ef9bbccb0576170c6b5`<br>Windows plug-in `943784b92d2d9fd50cb96fbadc9bde9d0d6e65ef8fd014e1486bb010a38c4118`<br>macOS Intel `15c841d9517b7743c0c7154753794ec749876968918c57c36509e99be55bd239`<br>macOS Universal `2cb2793396b8864c2d569cd49b2912eb943b9b92b5447bdc4912eb2686fc8f74` | No threats detected |
 | 2025 | ZIP `bf8b3be99d6f75cf4db8c2e37fe371f7ae4b9d44ec83a4f568915fbce8ba0bf6`<br>Windows plug-in `3f5e164d4ee943619fce432dfa97122ee4707ac97b921791cb5afd2ebd2774d2`<br>macOS Intel `30e991f7c8dbf2297297df31378f8d2e8c549e1162ab3fd9d3b4759de88eadbc`<br>macOS Universal `bc303d353f47b7794b06c552621cb3619a4efec3ffa0fbdb0a85019484d0da07` | No threats detected |
@@ -48,6 +48,7 @@ From your download folder, run `Get-FileHash -Algorithm SHA256 .\Hot4D-C4D-2026-
 | R25.009+ and S26 | ZIP `c6f98a4c348adafe357af2567f0b32e4e33bd0185f03fb71bc6bf109261aa49d`<br>Windows plug-in `3b12fb7cfca539b07a7d61b9a386328c41fc51fccd5896e391b255f4ad17ec53`<br>macOS Intel `19e4a24bd51c66e31e2046b7213ddc921fd4007409d831fecaf1f3e91942001a`<br>macOS Universal `f593cef7525b008baeedf8d57ffb4e85fbd0aead5c6b4de4216816f615627b11` | No threats detected |
 | R23.110 Service Pack 1 and S24.037+ | ZIP `bcbab056394953d86f389842def91d6389f07fb1c65e8d75399f1a55a5df3c0d`<br>Windows plug-in `add8a0b4bdabd4c7eec0a831516bbcef2f0a56699a1970d00b47e44954d482d4`<br>macOS Intel `d1b1381ea42dd6cc14e2a31ce3888803f26591222aef9e70f654b17284e4ea3d`<br>macOS Universal `cc400d2494dbd62c95e98489c38296d7ae047b780e8d97e47576840e9dec2ed4` | No threats detected |
 | R21.022+ and S22.014+ | ZIP `88afb8e9a9d2caf81aabd727c9b4104c679a29744a7976ed5f36efa57d2d7ba9`<br>Windows plug-in `cde7b8491d6a05762c79c796b139052785f826fe94d1a2bf9863ed7ce20f5905`<br>macOS Intel `6287e2e8912824da9bc54b3cdb3752440c380b25d305fd8f8b17139042b873b4` | No threats detected |
+| Earlier Windows preview | ZIP `760abfbfb18f3ac0aa289336958d24788a0f76c8c6eade229b5e14c5699b31fc`<br>Windows plug-in `be815fa8c39a02e1d966fd9816bc90a1a4993bd01e242c2f3301285ff3a885f7` | No threats detected |
 
 </details>
 
